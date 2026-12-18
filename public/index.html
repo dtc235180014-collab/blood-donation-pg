@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Hiến máu Tình nguyện – TNUT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light py-4">
+  <div class="container" style="max-width: 760px;">
+    <div id="alertBox" class="alert d-none fw-bold"></div>
+
+    <!-- MÀN HÌNH 1: ĐĂNG NHẬP & ĐĂNG KÝ (2 VAI TRÒ: SINH VIÊN / ĐIỀU PHỐI VIÊN) -->
+    <div id="authSection" class="card shadow-sm border-0 mx-auto" style="max-width: 480px;">
+      <div class="card-header bg-danger text-white text-center py-3">
+        <h4 class="fw-bold mb-0">HIẾN MÁU TÌNH NGUYỆN TNUT</h4>
+        <small>Đăng nhập hoặc Tạo tài khoản mới</small>
+      </div>
+      <div class="card-body p-4">
+        <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#tabLogin" type="button">Đăng nhập</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#tabRegister" type="button">Đăng ký tài khoản</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB ĐĂNG NHẬP -->
+          <div class="tab-pane fade show active" id="tabLogin">
+            <div class="mb-3">
+              <label class="form-label fw-bold small">Chọn vai trò của bạn:</label>
+              <select id="loginRole" class="form-select border-primary fw-bold">
+                <option value="STUDENT">Sinh viên (Người hiến máu)</option>
+                <option value="COORDINATOR">Điều phối viên (Quản trị viên)</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Tên đăng nhập</label>
+              <input id="loginUser" class="form-control" placeholder="VD: sv1 hoặc admin">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Mật khẩu</label>
+              <input id="loginPass" type="password" class="form-control" placeholder="Nhập mật khẩu (mẫu: 123456)">
+            </div>
+            <button class="btn btn-danger w-100 fw-bold" onclick="handleLogin()">Đăng nhập hệ thống</button>
+            <div class="mt-3 p-2 bg-light rounded border small text-muted">
+              <b>Tài khoản thử nhanh:</b><br>
+              - Sinh viên: <code>sv1</code> / <code>123456</code> (hoặc <code>sv2</code> / <code>123456</code> - test chặn 12 tuần)<br>
+              - Điều phối viên: <code>admin</code> / <code>123456</code>
+            </div>
+          </div>
+
+          <!-- TAB ĐĂNG KÝ -->
+          <div class="tab-pane fade" id="tabRegister">
+            <div class="mb-3">
+              <label class="form-label fw-bold small">Đăng ký với tư cách:</label>
+              <select id="regRole" class="form-select border-success fw-bold">
+                <option value="STUDENT">Sinh viên (Người hiến máu)</option>
+                <option value="COORDINATOR">Điều phối viên (Quản trị viên)</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Tên đăng nhập *</label>
+              <input id="regUser" class="form-control" placeholder="Nhập tên đăng nhập">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Mật khẩu *</label>
+              <input id="regPass" type="password" class="form-control" placeholder="Nhập mật khẩu">
+            </div>
+            <button class="btn btn-success w-100 fw-bold" onclick="handleRegister()">Tạo tài khoản ngay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: CỔNG SINH VIÊN (HIỆN SAU KHI ĐĂNG NHẬP VAI TRÒ STUDENT) -->
+    <div id="studentPortal" class="d-none">
+      <div class="d-flex justify-content-between align-items-center bg-danger text-white p-3 rounded shadow-sm mb-4">
+        <div>
+          <h5 class="fw-bold mb-0">CỔNG SINH VIÊN HIẾN MÁU TNUT</h5>
+          <small>Xin chào: <b id="studentWelcome"></b></small>
+        </div>
+        <button class="btn btn-light btn-sm fw-bold text-danger" onclick="logout()">Đăng xuất</button>
+      </div>
+
+      <!-- CHỌN CHIẾN DỊCH & KHUNG GIỜ HIẾN MÁU -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold text-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>1. Đăng ký tham gia hiến máu theo khung giờ</span>
+          <select id="campaignSelect" class="form-select form-select-sm w-auto border-primary fw-bold" onchange="loadSlots()"></select>
+        </div>
+        <div class="card-body">
+          <div id="campaignDesc" class="alert alert-light border small mb-3"></div>
+          <div id="slotList"></div>
+          <div class="text-end mt-3 pt-2 border-top">
+            <button class="btn btn-outline-danger btn-sm" onclick="cancelReg()">Hủy lịch đăng ký chiến dịch này (+1 ghế trống)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CẬP NHẬT THÔNG TIN SINH VIÊN -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold text-primary">
+          2. Cập nhật thông tin cá nhân
+        </div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="small fw-bold">Họ và tên</label>
+              <input id="profName" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-6">
+              <label class="small fw-bold">Nhóm máu</label>
+              <input id="profBlood" type="text" class="form-control form-control-sm" placeholder="Nhập nhóm máu (VD: O, A, B, AB, O+, Chưa rõ...)" list="bloodSuggestions">
+              <datalist id="bloodSuggestions">
+                <option value="O">
+                <option value="A">
+                <option value="B">
+                <option value="AB">
+                <option value="O+">
+                <option value="O-">
+                <option value="A+">
+                <option value="B+">
+                <option value="AB+">
+                <option value="Chưa rõ">
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="small fw-bold">Số điện thoại</label>
+              <input id="profPhone" class="form-control form-control-sm" placeholder="Nhập số điện thoại">
+            </div>
+            <div class="col-md-6">
+              <label class="small fw-bold">Email</label>
+              <input id="profEmail" class="form-control form-control-sm" placeholder="Nhập email">
+            </div>
+            <div class="col-12">
+              <label class="small fw-bold">Địa chỉ liên hệ</label>
+              <input id="profAddress" class="form-control form-control-sm" placeholder="Nhập địa chỉ hiện tại">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-primary btn-sm fw-bold" onclick="submitProfileUpdate()">Gửi yêu cầu cập nhật thông tin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LỊCH SỬ HIẾN MÁU -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold text-primary d-flex justify-content-between align-items-center">
+          <span>3. Lịch sử hiến máu</span>
+          <span class="badge bg-info text-dark" id="lastDonationBadge">Chưa có lịch sử hiến máu</span>
+        </div>
+        <div class="card-body">
+          <div id="healthResultBox" class="small text-muted">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let currentUser = JSON.parse(localStorage.getItem('tnut_user') || 'null');
+    let campaignsCache = [];
+
+    function getRegStorageKey(campaignId) {
+      return `tnut_reg_slot_${currentUser?.id}_${campaignId}`;
+    }
+
+    function getSavedSlotId(campaignId) {
+      const val = localStorage.getItem(getRegStorageKey(campaignId));
+      return val ? Number(val) : null;
+    }
+
+    function setSavedSlotId(campaignId, slotId) {
+      if (slotId) {
+        localStorage.setItem(getRegStorageKey(campaignId), String(slotId));
+      } else {
+        localStorage.removeItem(getRegStorageKey(campaignId));
+      }
+    }
+
+    function showMsg(text, type = 'info') {
+      const el = document.getElementById('alertBox');
+      el.className = `alert alert-${type} fw-bold`;
+      el.textContent = text;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function handleLogin() {
+      const body = {
+        username: document.getElementById('loginUser').value,
+        password: document.getElementById('loginPass').value,
+        role: document.getElementById('loginRole').value
+      };
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.success) return showMsg(data.message, 'danger');
+
+      localStorage.setItem('tnut_user', JSON.stringify(data.user));
+      if (data.user.role === 'COORDINATOR') {
+        window.location.href = '/admin.html';
+      } else {
+        currentUser = data.user;
+        initStudentPortal();
+      }
+    }
+
+    async function handleRegister() {
+      const body = {
+        username: document.getElementById('regUser').value,
+        password: document.getElementById('regPass').value,
+        role: document.getElementById('regRole').value
+      };
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.success) return showMsg(data.message, 'danger');
+
+      localStorage.setItem('tnut_user', JSON.stringify(data.user));
+      if (data.user.role === 'COORDINATOR') {
+        window.location.href = '/admin.html';
+      } else {
+        currentUser = data.user;
+        showMsg('Đăng ký tài khoản thành công!', 'success');
+        initStudentPortal();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('tnut_user');
+      currentUser = null;
+      document.getElementById('studentPortal').classList.add('d-none');
+      document.getElementById('authSection').classList.remove('d-none');
+      document.getElementById('alertBox').classList.add('d-none');
+    }
+
+    async function initStudentPortal() {
+      if (!currentUser) return;
+      if (currentUser.role === 'COORDINATOR') {
+        window.location.href = '/admin.html';
+        return;
+      }
+      document.getElementById('authSection').classList.add('d-none');
+      document.getElementById('studentPortal').classList.remove('d-none');
+      await refreshUserProfile();
+      await loadCampaigns();
+      await loadHealthResults();
+    }
+
+    async function refreshUserProfile() {
+      const u = await (await fetch(`/api/users/${currentUser.id}`)).json();
+      if (u && u.id) {
+        currentUser = u;
+        localStorage.setItem('tnut_user', JSON.stringify(u));
+      }
+      document.getElementById('studentWelcome').textContent = `${currentUser.full_name} (@${currentUser.username} - Nhóm ${currentUser.blood_type})`;
+      document.getElementById('profName').value = currentUser.full_name || '';
+      document.getElementById('profBlood').value = currentUser.blood_type || 'O';
+      document.getElementById('profPhone').value = currentUser.phone || '';
+      document.getElementById('profEmail').value = currentUser.email || '';
+      document.getElementById('profAddress').value = currentUser.address || '';
+      document.getElementById('lastDonationBadge').textContent = currentUser.last_donation_date
+        ? `Lần hiến gần nhất: ${currentUser.last_donation_date}`
+        : 'Chưa ghi nhận lần hiến máu trước';
+    }
+
+    async function loadCampaigns() {
+      campaignsCache = await (await fetch('/api/campaigns')).json();
+      const sel = document.getElementById('campaignSelect');
+      const prev = sel.value;
+      sel.innerHTML = campaignsCache.map(c =>
+        `<option value="${c.id}">${c.name} (${c.start_date})</option>`
+      ).join('');
+      if (prev && campaignsCache.some(c => c.id == prev)) sel.value = prev;
+      loadSlots();
+    }
+
+    async function loadSlots() {
+      const campId = Number(document.getElementById('campaignSelect').value || 1);
+      const camp = campaignsCache.find(c => c.id === campId);
+      if (camp) {
+        document.getElementById('campaignDesc').innerHTML = `<b>Thời gian:</b> ${camp.start_date} đến ${camp.end_date} — <b>Mô tả:</b> ${camp.description}`;
+      }
+
+      const [slots, regs] = await Promise.all([
+        fetch(`/api/slots/${campId}`).then(r => r.json()),
+        fetch(`/api/registrations/${campId}`).then(r => r.json()).catch(() => [])
+      ]);
+
+      // Đồng bộ ca đã đăng ký từ danh sách registrations của server (nếu có)
+      const myReg = Array.isArray(regs)
+        ? regs.find(r => (r.user_id == currentUser.id || r.username === currentUser.username) && r.status !== 'CANCELLED')
+        : null;
+
+      let registeredSlotId = getSavedSlotId(campId);
+      if (myReg && myReg.slot_id) {
+        registeredSlotId = Number(myReg.slot_id);
+        setSavedSlotId(campId, registeredSlotId);
+      } else if (Array.isArray(regs) && regs.length > 0 && !myReg) {
+        registeredSlotId = null;
+        setSavedSlotId(campId, null);
+      }
+
+      // Nếu ca lưu cục bộ hiện tại có registered_count = 0 (do server vừa reset DB), tự xóa trạng thái cũ
+      const matchedSlot = slots.find(s => s.id === registeredSlotId);
+      if (matchedSlot && matchedSlot.registered_count === 0) {
+        registeredSlotId = null;
+        setSavedSlotId(campId, null);
+      }
+
+      document.getElementById('slotList').innerHTML = slots.map(s => {
+        const remaining = s.max_capacity - s.registered_count;
+        const isFull = remaining <= 0;
+        const isMySlot = registeredSlotId === s.id;
+        const hasRegisteredAny = registeredSlotId !== null;
+
+        let actionButtons = '';
+        if (isMySlot) {
+          actionButtons = `
+            <button class="btn btn-sm btn-success fw-bold" disabled>
+              ✓ Đã đăng ký
+            </button>
+          `;
+        } else if (hasRegisteredAny) {
+          actionButtons = `
+            <button class="btn btn-sm btn-secondary fw-bold" disabled>
+              Đã ĐK ca khác
+            </button>
+            <button class="btn btn-sm btn-outline-warning text-dark fw-bold" ${isFull ? 'disabled' : ''} onclick="rescheduleSlot(${s.id})">
+              ${isFull ? 'Hết ghế' : 'Đổi sang ca này'}
+            </button>
+          `;
+        } else {
+          actionButtons = `
+            <button class="btn btn-sm btn-primary fw-bold" ${isFull ? 'disabled' : ''} onclick="registerSlot(${s.id})">
+              ${isFull ? 'Hết ghế' : 'Đăng ký'}
+            </button>
+            <button class="btn btn-sm btn-outline-warning text-dark" ${isFull ? 'disabled' : ''} onclick="rescheduleSlot(${s.id})">
+              Đổi sang ca này
+            </button>
+          `;
+        }
+
+        return `
+          <div class="d-flex flex-wrap justify-content-between align-items-center border rounded p-3 mb-2 ${isMySlot ? 'border-success bg-success bg-opacity-10' : 'bg-white'} gap-2">
+            <div>
+              <div class="fw-bold">
+                Ca ${s.start_time} – ${s.end_time}
+                ${isMySlot ? '<span class="badge bg-success ms-1">Ca của bạn</span>' : ''}
+              </div>
+              <small class="text-muted">
+                Tổng tiếp nhận: <b>${s.max_capacity}</b> |
+                Đã ĐK: <b>${s.registered_count}</b> |
+                Còn trống: <span class="badge ${isFull ? 'bg-danger' : 'bg-success'}">${remaining} ghế</span>
+              </small>
+            </div>
+            <div class="d-flex gap-2">
+              ${actionButtons}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function registerSlot(slotId) {
+      const campaignId = Number(document.getElementById('campaignSelect').value || 1);
+      const res = await fetch('/api/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, campaignId, slotId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSavedSlotId(campaignId, slotId);
+      }
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      loadSlots();
+    }
+
+    async function rescheduleSlot(newSlotId) {
+      const campaignId = Number(document.getElementById('campaignSelect').value || 1);
+      const res = await fetch('/api/reschedule', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, campaignId, newSlotId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSavedSlotId(campaignId, newSlotId);
+      }
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      loadSlots();
+    }
+
+    async function cancelReg() {
+      const campaignId = Number(document.getElementById('campaignSelect').value || 1);
+      const res = await fetch('/api/cancel', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, campaignId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSavedSlotId(campaignId, null);
+      }
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      loadSlots();
+    }
+
+    async function submitProfileUpdate() {
+      const body = {
+        userId: currentUser.id,
+        fullName: document.getElementById('profName').value,
+        bloodType: document.getElementById('profBlood').value.trim(),
+        phone: document.getElementById('profPhone').value,
+        email: document.getElementById('profEmail').value,
+        address: document.getElementById('profAddress').value
+      };
+      const res = await fetch('/api/profile-requests', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+    }
+
+    async function loadHealthResults() {
+      const rows = await (await fetch(`/api/health-result/${currentUser.id}`)).json();
+      const box = document.getElementById('healthResultBox');
+      if (rows.length === 0) {
+        box.innerHTML = 'Chưa có kết quả sau hiến máu nào được Điều phối viên ghi nhận.';
+      } else {
+        box.innerHTML = rows.map(r => `
+          <div class="alert alert-success py-2 mb-2">
+            <b>${r.campaign_name}</b> (${r.start_date}): Hiến <b>${r.volume_ml} ml</b> — Ghi chú: ${r.health_note}
+          </div>
+        `).join('');
+      }
+    }
+
+    // Tự động cập nhật khi Admin duyệt hồ sơ hoặc điểm danh (Real-time SSE)
+    const eventSource = new EventSource('/api/stream');
+    eventSource.onmessage = () => {
+      if (currentUser && currentUser.role === 'STUDENT') {
+        refreshUserProfile();
+        loadCampaigns();
+        loadHealthResults();
+      }
+    };
+
+    if (currentUser) initStudentPortal();
+  </script>
+</body>
+</html>
