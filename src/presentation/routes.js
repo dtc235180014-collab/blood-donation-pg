@@ -174,6 +174,35 @@ router.post('/profile-requests', async (req, res) => {
   res.json(r);
 });
 
+// Duyệt hoặc từ chối yêu cầu cập nhật hồ sơ (POST /api/profile-requests/:id/review)
+router.post('/profile-requests/:id/review', async (req, res) => {
+  const db = await getDb();
+  const id = req.params.id;
+  const { action, status, approved } = req.body;
+
+  const isApprove =
+    action === 'APPROVE' ||
+    action === 'approve' ||
+    status === 'APPROVED' ||
+    approved === true;
+
+  const reqRow = await db.get('SELECT * FROM profile_update_requests WHERE id = ?', [id]);
+  if (!reqRow) return res.json({ success: false, message: 'Không tìm thấy yêu cầu' });
+
+  if (isApprove) {
+    await db.run(
+      'UPDATE users SET full_name = ?, address = ?, phone = ?, email = ?, blood_type = ? WHERE id = ?',
+      [reqRow.full_name, reqRow.address, reqRow.phone, reqRow.email, reqRow.blood_type, reqRow.user_id]
+    );
+    await db.run(`UPDATE profile_update_requests SET status = 'APPROVED' WHERE id = ?`, [id]);
+  } else {
+    await db.run(`UPDATE profile_update_requests SET status = 'REJECTED' WHERE id = ?`, [id]);
+  }
+
+  notifyAll();
+  res.json({ success: true, message: isApprove ? 'Đã duyệt yêu cầu' : 'Đã từ chối yêu cầu' });
+});
+
 router.post('/profile-requests/:id/approve', async (req, res) => {
   const db = await getDb();
   const reqRow = await db.get('SELECT * FROM profile_update_requests WHERE id = ?', [req.params.id]);
