@@ -89,7 +89,7 @@ async function handleCreateSlot(req, res) {
 router.post('/slots', handleCreateSlot);
 router.post('/coordinator/slots', handleCreateSlot);
 
-router.put('/slots/:id', async (req, res) => {
+async function handleUpdateSlot(req, res) {
   const db = await getDb();
   const startTime = req.body.startTime ?? req.body.start_time;
   const endTime = req.body.endTime ?? req.body.end_time;
@@ -101,14 +101,18 @@ router.put('/slots/:id', async (req, res) => {
   );
   notifyAll();
   res.json({ success: true, message: 'Đã cập nhật ca hiến máu' });
-});
+}
+router.put('/slots/:id', handleUpdateSlot);
+router.put('/coordinator/slots/:id', handleUpdateSlot);
 
-router.delete('/slots/:id', async (req, res) => {
+async function handleDeleteSlot(req, res) {
   const db = await getDb();
   await db.run('DELETE FROM time_slots WHERE id = ?', [req.params.id]);
   notifyAll();
   res.json({ success: true, message: 'Đã xóa ca hiến máu' });
-});
+}
+router.delete('/slots/:id', handleDeleteSlot);
+router.delete('/coordinator/slots/:id', handleDeleteSlot);
 
 router.get('/registrations/:campaignId', async (req, res) => {
   res.json(await donationService.getCampaignRegistrations(req.params.campaignId));
