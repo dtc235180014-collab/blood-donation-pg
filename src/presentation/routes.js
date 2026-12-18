@@ -125,13 +125,15 @@ router.post('/cancel', async (req, res) => {
   res.json(r);
 });
 
-// Attendance & Results (Admin điểm danh)
-router.post('/attendance', async (req, res) => {
+// Attendance & Results (Hỗ trợ cả 2 đường dẫn /attendance và /registrations/:id/attendance)
+async function handleAttendance(req, res, registrationId) {
   const db = await getDb();
-  const { registrationId, attendanceStatus, volumeMl = 350, healthNote = '' } = req.body;
-  await db.run('UPDATE registrations SET attendance_status = ? WHERE id = ?', [attendanceStatus, registrationId]);
+  const { attendanceStatus, status, volumeMl = 350, healthNote = '' } = req.body;
+  const finalStatus = attendanceStatus || status || 'ATTENDED';
 
-  if (attendanceStatus === 'ATTENDED') {
+  await db.run('UPDATE registrations SET attendance_status = ? WHERE id = ?', [finalStatus, registrationId]);
+
+  if (finalStatus === 'ATTENDED') {
     const existing = await db.get('SELECT id FROM donation_results WHERE registration_id = ?', [registrationId]);
     if (existing) {
       await db.run('UPDATE donation_results SET volume_ml = ?, health_note = ? WHERE registration_id = ?', [volumeMl, healthNote, registrationId]);
@@ -146,10 +148,13 @@ router.post('/attendance', async (req, res) => {
   }
   notifyAll();
   res.json({ success: true, message: 'Đã cập nhật điểm danh' });
-});
+}
 
-// Profile Requests (Admin duyệt yêu cầu cập nhật thông tin)
-router.get('/profile-requests', async (req, res) => {
+router.post('/attendance', (req, res) => handleAttendance(req, res, req.body.registrationId));
+router.post('/registrations/:id/attendance', (req, res) => handleAttendance(req, res, req.params.id));
+
+// Profile Requests (Hỗ trợ cả /profile-requests và /profile-requests/pending)
+async function getPendingProfileRequests(req, res) {
   const db = await getDb();
   res.json(await db.all(`
     SELECT pr.*, u.username, u.student_code
@@ -158,7 +163,9 @@ router.get('/profile-requests', async (req, res) => {
     WHERE pr.status = 'PENDING'
     ORDER BY pr.id DESC
   `));
-});
+}
+router.get('/profile-requests', getPendingProfileRequests);
+router.get('/profile-requests/pending', getPendingProfileRequests);
 
 router.post('/profile-requests', async (req, res) => {
   const { userId, fullName, address, phone, email, bloodType } = req.body;
@@ -228,9 +235,12 @@ router.get('/health-result/:userId', async (req, res) => {
   `, [req.params.userId]));
 });
 
-// Statistics
+// Statistics (Hỗ trợ cả /statistics/:campaignId và /stats?campaignId=...)
 router.get('/statistics/:campaignId', async (req, res) => {
   res.json(await donationService.getStatistics(req.params.campaignId));
+});
+router.get('/stats', async (req, res) => {
+  res.json(await donationService.getStatistics(req.query.campaignId));
 });
 
 module.exports = router;
