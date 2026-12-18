@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Điều phối viên – Quản lý Hiến máu TNUT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-3">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 bg-white p-3 rounded border shadow-sm gap-2">
+      <div>
+        <h4 class="text-danger fw-bold m-0">Hệ thống Điều phối Hiến máu – TNUT (Admin)</h4>
+        <small class="text-success fw-bold">● Đang đồng bộ tự động (Real-time SSE)</small>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <label class="small fw-bold m-0">Chiến dịch đang quản lý:</label>
+        <select id="adminCampaignSelect" class="form-select form-select-sm w-auto border-danger fw-bold" onchange="refreshAll()"></select>
+        <button class="btn btn-outline-danger btn-sm fw-bold" onclick="logoutAdmin()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert alert-info d-none fw-bold"></div>
+
+    <!-- 1. THỐNG KÊ & BÁO CÁO CHIẾN DỊCH -->
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-md-3">
+        <div class="card border-primary shadow-sm p-2">
+          <small class="text-muted fw-bold">TỔNG SINH VIÊN HỆ THỐNG</small>
+          <h4 class="text-primary fw-bold m-0" id="statStudents">0</h4>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-success shadow-sm p-2">
+          <small class="text-muted fw-bold">ĐÃ ĐĂNG KÝ / SỨC CHỨA</small>
+          <h4 class="text-success fw-bold m-0" id="statCapacity">0 / 0</h4>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card border-warning shadow-sm p-2">
+          <small class="text-muted fw-bold">ĐÃ HIẾN THÀNH CÔNG</small>
+          <h4 class="text-warning fw-bold m-0" id="statAttended">0</h4>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-danger shadow-sm p-2">
+          <small class="text-muted fw-bold">PHÂN BỐ NHÓM MÁU</small>
+          <div class="mt-1" id="statBlood"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. QUẢN LÝ CHIẾN DỊCH HIẾN MÁU & DUYỆT CẬP NHẬT THÔNG TIN SINH VIÊN -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-danger text-white fw-bold">Tạo mới Chiến dịch Hiến máu</div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-12">
+                <input id="campName" class="form-control form-control-sm" placeholder="Tên chiến dịch (VD: Giọt Hồng TNUT Đợt 2)">
+              </div>
+              <div class="col-6">
+                <label class="small text-muted">Ngày bắt đầu</label>
+                <input id="campStart" type="date" class="form-control form-control-sm" value="2027-01-15">
+              </div>
+              <div class="col-6">
+                <label class="small text-muted">Ngày kết thúc</label>
+                <input id="campEnd" type="date" class="form-control form-control-sm" value="2027-01-16">
+              </div>
+              <div class="col-12">
+                <input id="campDesc" class="form-control form-control-sm" placeholder="Mô tả địa điểm, đối tượng tham gia...">
+              </div>
+              <div class="col-12">
+                <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="createCampaign()">+ Tạo chiến dịch mới</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-warning text-dark fw-bold d-flex justify-content-between">
+            <span>Yêu cầu cập nhật thông tin SV chờ xác nhận</span>
+            <span class="badge bg-dark" id="pendingReqCount">0</span>
+          </div>
+          <div class="card-body p-2" style="max-height: 215px; overflow-y: auto;">
+            <div id="pendingRequestsList" class="small text-muted p-2">Không có yêu cầu nào đang chờ duyệt.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. QUẢN LÝ SỨC CHỨA KHUNG GIỜ & VẬN ĐỘNG NHÓM MÁU / THÔNG BÁO -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-primary text-white fw-bold">Quản lý Sức chứa & Khung giờ chiến dịch</div>
+          <div class="card-body">
+            <div class="row g-2 mb-3">
+              <div class="col-4"><input id="startT" class="form-control form-control-sm" value="15:30" placeholder="Bắt đầu"></div>
+              <div class="col-4"><input id="endT" class="form-control form-control-sm" value="17:00" placeholder="Kết thúc"></div>
+              <div class="col-2"><input id="cap" type="number" class="form-control form-control-sm" value="5"></div>
+              <div class="col-2"><button class="btn btn-primary btn-sm w-100" onclick="addSlot()">+ Ca</button></div>
+            </div>
+            <div id="slotList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-success text-white fw-bold">Điều phối Nhóm máu & Hàng đợi Thông báo</div>
+          <div class="card-body">
+            <div class="input-group input-group-sm mb-3">
+              <select id="bloodSelect" class="form-select">
+                <option value="O">Vận động khẩn cấp nhóm máu O</option>
+                <option value="AB">Vận động khẩn cấp nhóm máu AB</option>
+                <option value="A">Vận động khẩn cấp nhóm máu A</option>
+                <option value="B">Vận động khẩn cấp nhóm máu B</option>
+              </select>
+              <button class="btn btn-warning fw-bold" onclick="callBlood()">Gửi thông báo Email</button>
+            </div>
+            <ul id="notifList" class="list-group small" style="max-height: 180px; overflow-y: auto;"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. QUẢN LÝ ĐIỂM DANH & CẬP NHẬT KẾT QUẢ SAU HIẾN MÁU -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-dark text-white fw-bold">
+        Điểm danh & Cập nhật Kết quả sau hiến máu (Chiến dịch đang chọn)
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered table-hover bg-white align-middle mb-0">
+            <thead class="table-secondary">
+              <tr>
+                <th>Sinh viên</th>
+                <th>Nhóm máu</th>
+                <th>Khung giờ ĐK</th>
+                <th>Trạng thái tham gia</th>
+                <th>Kết quả sau hiến máu</th>
+                <th class="text-center">Cập nhật điểm danh & Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. DANH SÁCH HỒ SƠ SINH VIÊN HỆ THỐNG -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-secondary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Danh sách Sinh viên Hệ thống</span>
+        <div class="d-flex gap-2">
+          <input id="searchInput" class="form-control form-control-sm" placeholder="Tìm tên, mã SV..." oninput="loadUsers()">
+          <select id="filterBlood" class="form-select form-select-sm" onchange="loadUsers()">
+            <option value="">Tất cả nhóm máu</option>
+            <option value="O">Nhóm O</option>
+            <option value="A">Nhóm A</option>
+            <option value="B">Nhóm B</option>
+            <option value="AB">Nhóm AB</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
+          <table class="table table-sm table-bordered bg-white align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Tài khoản</th>
+                <th>Họ tên</th>
+                <th>SĐT / Email</th>
+                <th>Địa chỉ</th>
+                <th>Nhóm máu</th>
+                <th>Hiến gần nhất</th>
+                <th class="text-center">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Kiểm tra quyền Điều phối viên
+    const currentUser = JSON.parse(localStorage.getItem('tnut_user') || 'null');
+    if (!currentUser || currentUser.role !== 'COORDINATOR') {
+      window.location.href = '/';
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem('tnut_user');
+      window.location.href = '/';
+    }
+
+    function showMsg(text, type = 'info') {
+      const el = document.getElementById('alertBox');
+      el.className = `alert alert-${type} fw-bold`;
+      el.textContent = text;
+    }
+
+    function getActiveCampaignId() {
+      return Number(document.getElementById('adminCampaignSelect').value || 1);
+    }
+
+    async function loadCampaigns() {
+      const campaigns = await (await fetch('/api/campaigns')).json();
+      const sel = document.getElementById('adminCampaignSelect');
+      const prev = sel.value;
+      sel.innerHTML = campaigns.map(c => `<option value="${c.id}">${c.name} (${c.start_date})</option>`).join('');
+      if (prev && campaigns.some(c => c.id == prev)) sel.value = prev;
+    }
+
+    async function createCampaign() {
+      const body = {
+        name: document.getElementById('campName').value,
+        startDate: document.getElementById('campStart').value,
+        endDate: document.getElementById('campEnd').value,
+        description: document.getElementById('campDesc').value
+      };
+      const res = await fetch('/api/campaigns', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      if (data.success) {
+        document.getElementById('campName').value = '';
+        await loadCampaigns();
+        document.getElementById('adminCampaignSelect').value = data.id;
+        refreshAll();
+      }
+    }
+
+    async function loadStats() {
+      const campId = getActiveCampaignId();
+      const stats = await (await fetch(`/api/stats?campaignId=${campId}`)).json();
+      document.getElementById('statStudents').textContent = stats.totalStudents;
+      document.getElementById('statCapacity').textContent = `${stats.totalRegistered} / ${stats.totalCapacity}`;
+      document.getElementById('statAttended').textContent = stats.totalAttended;
+      document.getElementById('statBlood').innerHTML = stats.byBloodType.map(b =>
+        `<span class="badge bg-danger me-1">Nhóm ${b.blood_type}: ${b.count}</span>`
+      ).join('');
+    }
+
+    async function loadPendingRequests() {
+      const list = await (await fetch('/api/profile-requests/pending')).json();
+      document.getElementById('pendingReqCount').textContent = list.length;
+      const box = document.getElementById('pendingRequestsList');
+      if (list.length === 0) {
+        box.innerHTML = '<div class="p-2 text-muted">Không có yêu cầu cập nhật nào đang chờ duyệt.</div>';
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="fw-bold text-primary">@${r.username} → ${r.full_name} (Nhóm ${r.blood_type})</div>
+          <div class="text-muted">SĐT: ${r.phone || '-'} | Email: ${r.email || '-'} | Đ/C: ${r.address || '-'}</div>
+          <div class="mt-1 d-flex gap-2">
+            <button class="btn btn-xs btn-success py-0 px-2" onclick="reviewRequest(${r.id}, true)">Xác nhận duyệt</button>
+            <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="reviewRequest(${r.id}, false)">Từ chối</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function reviewRequest(id, approve) {
+      const res = await fetch(`/api/profile-requests/${id}/review`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approve })
+      });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      refreshAll();
+    }
+
+    async function loadSlotsAndNotifs() {
+      const campId = getActiveCampaignId();
+      const slots = await (await fetch(`/api/slots/${campId}`)).json();
+      document.getElementById('slotList').innerHTML = slots.map(s => {
+        const rem = s.max_capacity - s.registered_count;
+        return `
+          <div class="d-flex justify-content-between align-items-center border p-2 mb-2 bg-white rounded">
+            <span>Ca <b>${s.start_time}-${s.end_time}</b> (Tổng: ${s.max_capacity} | Còn trống: <b class="text-success">${rem}</b>)</span>
+            <div>
+              <button class="btn btn-sm btn-outline-info" onclick="editSlot(${s.id}, '${s.start_time}', '${s.end_time}', ${s.max_capacity})">Sửa</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteSlot(${s.id})">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const notifs = await (await fetch('/api/notifications')).json();
+      document.getElementById('notifList').innerHTML = notifs.map(n => `
+        <li class="list-group-item d-flex justify-content-between align-items-center py-1">
+          <span>${n.content}</span>
+          <span class="badge ${n.status === 'SENT' ? 'bg-success' : 'bg-warning text-dark'}">${n.status}</span>
+        </li>
+      `).join('');
+    }
+
+    async function loadAttendanceList() {
+      const campId = getActiveCampaignId();
+      const rows = await (await fetch(`/api/registrations/${campId}`)).json();
+      const tbody = document.getElementById('attendanceTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Chưa có sinh viên nào đăng ký chiến dịch này.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        let badge = '<span class="badge bg-secondary">Chờ điểm danh</span>';
+        if (r.attendance_status === 'ATTENDED') badge = '<span class="badge bg-success">Đã tham gia</span>';
+        if (r.attendance_status === 'ABSENT') badge = '<span class="badge bg-danger">Vắng mặt / Không đủ ĐK</span>';
+
+        const resultText = r.volume_ml ? `${r.volume_ml}ml (${r.health_note})` : '-';
+        return `
+          <tr>
+            <td><b>${r.full_name}</b> (@${r.username})</td>
+            <td><span class="badge bg-danger">${r.blood_type}</span></td>
+            <td>${r.start_time} - ${r.end_time}</td>
+            <td>${badge}</td>
+            <td class="small">${resultText}</td>
+            <td class="text-center">
+              <button class="btn btn-xs btn-success py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ATTENDED')">Đã tham gia + KQ</button>
+              <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ABSENT')">Vắng / Không đủ ĐK</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function markAttendance(regId, status) {
+      let volumeMl = 350;
+      let healthNote = 'Vắng mặt hoặc không đủ điều kiện sức khỏe';
+      if (status === 'ATTENDED') {
+        const volInput = prompt('Nhập lượng máu đã hiến (ml):', '350');
+        if (volInput === null) return;
+        volumeMl = Number(volInput) || 350;
+        healthNote = prompt('Nhập ghi chú kết quả sức khỏe sau hiến máu:', 'Đủ điều kiện, sức khỏe ổn định') || 'Đủ điều kiện';
+      }
+      const res = await fetch(`/api/registrations/${regId}/attendance`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attendanceStatus: status, volumeMl, healthNote })
+      });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      refreshAll();
+    }
+
+    async function addSlot() {
+      const res = await fetch('/api/coordinator/slots', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campaignId: getActiveCampaignId(),
+          startTime: document.getElementById('startT').value,
+          endTime: document.getElementById('endT').value,
+          maxCapacity: Number(document.getElementById('cap').value)
+        })
+      });
+      const data = await res.json();
+      showMsg(data.message, 'success');
+      refreshAll();
+    }
+
+    async function editSlot(id, oldStart, oldEnd, oldCap) {
+      const newCap = prompt(`Sửa tổng sức chứa cho ca ${oldStart}-${oldEnd}:`, oldCap);
+      if (!newCap) return;
+      const res = await fetch(`/api/coordinator/slots/${id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ startTime: oldStart, endTime: oldEnd, maxCapacity: Number(newCap) })
+      });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      refreshAll();
+    }
+
+    async function deleteSlot(id) {
+      if (!confirm('Xác nhận xóa khung giờ này?')) return;
+      const res = await fetch(`/api/coordinator/slots/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      refreshAll();
+    }
+
+    async function callBlood() {
+      const bloodType = document.getElementById('bloodSelect').value;
+      const res = await fetch('/api/coordinator/call-blood', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ campaignId: getActiveCampaignId(), bloodType })
+      });
+      const data = await res.json();
+      showMsg(`Đã gửi ${data.queuedCount} thông báo vận động nhóm máu ${bloodType} vào hàng đợi!`, 'warning');
+      refreshAll();
+    }
+
+    async function loadUsers() {
+      const q = document.getElementById('searchInput').value;
+      const blood = document.getElementById('filterBlood').value;
+      const users = await (await fetch(`/api/users?q=${encodeURIComponent(q)}&bloodType=${blood}`)).json();
+      document.getElementById('userTableBody').innerHTML = users.map(u => `
+        <tr>
+          <td class="fw-bold">@${u.username}</td>
+          <td>${u.full_name}</td>
+          <td class="small">${u.phone || '-'} / ${u.email || '-'}</td>
+          <td class="small">${u.address || '-'}</td>
+          <td><span class="badge bg-danger">${u.blood_type}</span></td>
+          <td class="small">${u.last_donation_date || 'Chưa có'}</td>
+          <td class="text-center">
+            <button class="btn btn-xs btn-danger py-0 px-2" onclick="deleteUser(${u.id})">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Xác nhận xóa sinh viên này?')) return;
+      const res = await fetch(`/api/users/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      showMsg(data.message, data.success ? 'success' : 'danger');
+      refreshAll();
+    }
+
+    function refreshAll() {
+      loadStats();
+      loadPendingRequests();
+      loadSlotsAndNotifs();
+      loadAttendanceList();
+      loadUsers();
+    }
+
+    const eventSource = new EventSource('/api/stream');
+    eventSource.onmessage = () => refreshAll();
+
+    setInterval(loadSlotsAndNotifs, 3000);
+    (async () => {
+      await loadCampaigns();
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
