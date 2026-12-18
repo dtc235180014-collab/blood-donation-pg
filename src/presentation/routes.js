@@ -25,8 +25,37 @@ router.post('/auth/login', async (req, res) => {
   const { username, password, role } = req.body;
   res.json(await donationService.loginAccount(username, password, role));
 });
+
+// Users (Admin danh sách sinh viên + Tìm kiếm/Lọc + Xóa)
+router.get('/users', async (req, res) => {
+  const db = await getDb();
+  const { search = '', bloodType = '' } = req.query;
+  let sql = `SELECT id, username, role, student_code, full_name, address, phone, email, blood_type, last_donation_date FROM users WHERE role = 'STUDENT'`;
+  const params = [];
+
+  if (search.trim()) {
+    sql += ` AND (LOWER(full_name) LIKE ? OR LOWER(student_code) LIKE ? OR LOWER(username) LIKE ?)`;
+    const kw = `%${search.trim().toLowerCase()}%`;
+    params.push(kw, kw, kw);
+  }
+  if (bloodType.trim()) {
+    sql += ` AND blood_type = ?`;
+    params.push(bloodType.trim());
+  }
+  sql += ` ORDER BY id DESC`;
+
+  res.json(await db.all(sql, params));
+});
+
 router.get('/users/:id', async (req, res) => {
   res.json((await donationService.getUserById(req.params.id)) || {});
+});
+
+router.delete('/users/:id', async (req, res) => {
+  const db = await getDb();
+  await db.run('DELETE FROM users WHERE id = ?', [req.params.id]);
+  notifyAll();
+  res.json({ success: true, message: 'Đã xóa sinh viên' });
 });
 
 // Campaigns & Slots
@@ -37,10 +66,41 @@ router.post('/campaigns', async (req, res) => {
   if (r.success) notifyAll();
   res.json(r);
 });
+
 router.get('/slots/:campaignId', async (req, res) => {
   const db = await getDb();
   res.json(await db.all('SELECT * FROM time_slots WHERE campaign_id = ? ORDER BY start_time', [req.params.campaignId]));
 });
+
+router.post('/slots', async (req, res) => {
+  const db = await getDb();
+  const { campaignId, startTime, endTime, maxCapacity } = req.body;
+  await db.run(
+    'INSERT INTO time_slots (campaign_id, start_time, end_time, max_capacity, registered_count) VALUES (?, ?, ?, ?, 0)',
+    [campaignId, startTime, endTime, maxCapacity]
+  );
+  notifyAll();
+  res.json({ success: true, message: 'Đã thêm ca hiến máu' });
+});
+
+router.put('/slots/:id', async (req, res) => {
+  const db = await getDb();
+  const { startTime, endTime, maxCapacity } = req.body;
+  await db.run(
+    'UPDATE time_slots SET start_time = ?, end_time = ?, max_capacity = ? WHERE id = ?',
+    [startTime, endTime, maxCapacity, req.params.id]
+  );
+  notifyAll();
+  res.json({ success: true, message: 'Đã cập nhật ca hiến máu' });
+});
+
+router.delete('/slots/:id', async (req, res) => {
+  const db = await getDb();
+  await db.run('DELETE FROM time_slots WHERE id = ?', [req.params.id]);
+  notifyAll();
+  res.json({ success: true, message: 'Đã xóa ca hiến máu' });
+});
+
 router.get('/registrations/:campaignId', async (req, res) => {
   res.json(await donationService.getCampaignRegistrations(req.params.campaignId));
 });
@@ -65,13 +125,97 @@ router.post('/cancel', async (req, res) => {
   res.json(r);
 });
 
-// Profile & Health Results
+// Attendance & Results (Admin điểm danh)
+router.post('/attendance', async (req, res) => {
+  const db = await getDb();
+  const { registrationId, attendanceStatus, volumeMl = 350, healthNote = '' } = req.body;
+  await db.run('UPDATE registrations SET attendance_status = ? WHERE id = ?', [attendanceStatus, registrationId]);
+
+  if (attendanceStatus === 'ATTENDED') {
+    const existing = await db.get('SELECT id FROM donation_results WHERE registration_id = ?', [registrationId]);
+    if (existing) {
+      await db.run('UPDATE donation_results SET volume_ml = ?, health_note = ? WHERE registration_id = ?', [volumeMl, healthNote, registrationId]);
+    } else {
+      await db.run('INSERT INTO donation_results (registration_id, volume_ml, health_note) VALUES (?, ?, ?)', [registrationId, volumeMl, healthNote]);
+    }
+    const reg = await db.get('SELECT user_id FROM registrations WHERE id = ?', [registrationId]);
+    if (reg) {
+      const today = new Date().toISOString().slice(0, 10);
+      await db.run('UPDATE users SET last_donation_date = ? WHERE id = ?', [today, reg.user_id]);
+    }
+  }
+  notifyAll();
+  res.json({ success: true, message: 'Đã cập nhật điểm danh' });
+});
+
+// Profile Requests (Admin duyệt yêu cầu cập nhật thông tin)
+router.get('/profile-requests', async (req, res) => {
+  const db = await getDb();
+  res.json(await db.all(`
+    SELECT pr.*, u.username, u.student_code
+    FROM profile_update_requests pr
+    JOIN users u ON pr.user_id = u.id
+    WHERE pr.status = 'PENDING'
+    ORDER BY pr.id DESC
+  `));
+});
+
 router.post('/profile-requests', async (req, res) => {
   const { userId, fullName, address, phone, email, bloodType } = req.body;
   const r = await donationService.requestProfileUpdate(userId, fullName, address, phone, email, bloodType);
   if (r.success) notifyAll();
   res.json(r);
 });
+
+router.post('/profile-requests/:id/approve', async (req, res) => {
+  const db = await getDb();
+  const reqRow = await db.get('SELECT * FROM profile_update_requests WHERE id = ?', [req.params.id]);
+  if (!reqRow) return res.json({ success: false, message: 'Không tìm thấy yêu cầu' });
+
+  await db.run(
+    'UPDATE users SET full_name = ?, address = ?, phone = ?, email = ?, blood_type = ? WHERE id = ?',
+    [reqRow.full_name, reqRow.address, reqRow.phone, reqRow.email, reqRow.blood_type, reqRow.user_id]
+  );
+  await db.run(`UPDATE profile_update_requests SET status = 'APPROVED' WHERE id = ?`, [req.params.id]);
+  notifyAll();
+  res.json({ success: true, message: 'Đã duyệt yêu cầu' });
+});
+
+router.post('/profile-requests/:id/reject', async (req, res) => {
+  const db = await getDb();
+  await db.run(`UPDATE profile_update_requests SET status = 'REJECTED' WHERE id = ?`, [req.params.id]);
+  notifyAll();
+  res.json({ success: true, message: 'Đã từ chối yêu cầu' });
+});
+
+// Notifications (Hàng đợi thông báo Email)
+router.get('/notifications', async (req, res) => {
+  const db = await getDb();
+  res.json(await db.all(`
+    SELECT n.*, u.full_name, u.email, u.blood_type
+    FROM notifications n
+    JOIN users u ON n.user_id = u.id
+    ORDER BY n.id DESC
+    LIMIT 50
+  `));
+});
+
+router.post('/notifications/broadcast', async (req, res) => {
+  const db = await getDb();
+  const { bloodType = 'O', message } = req.body;
+  const content = message || `Vận động khẩn cấp nhóm máu ${bloodType}`;
+  const users = await db.all(`SELECT id FROM users WHERE role = 'STUDENT' AND blood_type = ?`, [bloodType]);
+  for (const u of users) {
+    await db.run(
+      `INSERT INTO notifications (user_id, content, status, sent_at) VALUES (?, ?, 'SENT', CURRENT_TIMESTAMP)`,
+      [u.id, content]
+    );
+  }
+  notifyAll();
+  res.json({ success: true, message: `Đã gửi thông báo đến ${users.length} sinh viên` });
+});
+
+// Health Results
 router.get('/health-result/:userId', async (req, res) => {
   const db = await getDb();
   res.json(await db.all(`
