@@ -29,13 +29,14 @@ router.post('/auth/login', async (req, res) => {
 // Users (Admin danh sách sinh viên + Tìm kiếm/Lọc + Xóa)
 router.get('/users', async (req, res) => {
   const db = await getDb();
-  const { search = '', bloodType = '' } = req.query;
+  const { search = '', q = '', bloodType = '' } = req.query;
+  const keyword = (search || q).trim();
   let sql = `SELECT id, username, role, student_code, full_name, address, phone, email, blood_type, last_donation_date FROM users WHERE role = 'STUDENT'`;
   const params = [];
 
-  if (search.trim()) {
+  if (keyword) {
     sql += ` AND (LOWER(full_name) LIKE ? OR LOWER(student_code) LIKE ? OR LOWER(username) LIKE ?)`;
-    const kw = `%${search.trim().toLowerCase()}%`;
+    const kw = `%${keyword.toLowerCase()}%`;
     params.push(kw, kw, kw);
   }
   if (bloodType.trim()) {
@@ -187,24 +188,33 @@ router.post('/profile-requests', async (req, res) => {
   res.json(r);
 });
 
-// Duyệt hoặc từ chối yêu cầu cập nhật hồ sơ (POST /api/profile-requests/:id/review)
-router.post('/profile-requests/:id/review', async (req, res) => {
+// Duyệt hoặc từ chối yêu cầu cập nhật hồ sơ
+async function handleReviewProfileRequest(req, res) {
   const db = await getDb();
   const id = req.params.id;
-  const { action, status, approved } = req.body;
+  const { approve, approved, action, status } = req.body;
 
   const isApprove =
+    approve === true ||
+    approve === 'true' ||
+    approved === true ||
+    approved === 'true' ||
     action === 'APPROVE' ||
     action === 'approve' ||
-    status === 'APPROVED' ||
-    approved === true;
+    status === 'APPROVED';
 
   const reqRow = await db.get('SELECT * FROM profile_update_requests WHERE id = ?', [id]);
   if (!reqRow) return res.json({ success: false, message: 'Không tìm thấy yêu cầu' });
 
   if (isApprove) {
     await db.run(
-      'UPDATE users SET full_name = ?, address = ?, phone = ?, email = ?, blood_type = ? WHERE id = ?',
+      `UPDATE users
+       SET full_name = COALESCE(?, full_name),
+           address = COALESCE(?, address),
+           phone = COALESCE(?, phone),
+           email = COALESCE(?, email),
+           blood_type = COALESCE(?, blood_type)
+       WHERE id = ?`,
       [reqRow.full_name, reqRow.address, reqRow.phone, reqRow.email, reqRow.blood_type, reqRow.user_id]
     );
     await db.run(`UPDATE profile_update_requests SET status = 'APPROVED' WHERE id = ?`, [id]);
@@ -213,8 +223,10 @@ router.post('/profile-requests/:id/review', async (req, res) => {
   }
 
   notifyAll();
-  res.json({ success: true, message: isApprove ? 'Đã duyệt yêu cầu' : 'Đã từ chối yêu cầu' });
-});
+  res.json({ success: true, message: isApprove ? 'Đã duyệt và cập nhật SĐT / Email' : 'Đã từ chối yêu cầu' });
+}
+router.post('/profile-requests/:id/review', handleReviewProfileRequest);
+router.post('/coordinator/profile-requests/:id/review', handleReviewProfileRequest);
 
 router.post('/profile-requests/:id/approve', async (req, res) => {
   const db = await getDb();
@@ -222,7 +234,13 @@ router.post('/profile-requests/:id/approve', async (req, res) => {
   if (!reqRow) return res.json({ success: false, message: 'Không tìm thấy yêu cầu' });
 
   await db.run(
-    'UPDATE users SET full_name = ?, address = ?, phone = ?, email = ?, blood_type = ? WHERE id = ?',
+    `UPDATE users
+     SET full_name = COALESCE(?, full_name),
+         address = COALESCE(?, address),
+         phone = COALESCE(?, phone),
+         email = COALESCE(?, email),
+         blood_type = COALESCE(?, blood_type)
+     WHERE id = ?`,
     [reqRow.full_name, reqRow.address, reqRow.phone, reqRow.email, reqRow.blood_type, reqRow.user_id]
   );
   await db.run(`UPDATE profile_update_requests SET status = 'APPROVED' WHERE id = ?`, [req.params.id]);
