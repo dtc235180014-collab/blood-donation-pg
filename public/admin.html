@@ -115,10 +115,18 @@
           <div class="card-body">
             <div class="input-group input-group-sm mb-3">
               <select id="bloodSelect" class="form-select">
-                <option value="O">Vận động khẩn cấp nhóm máu O</option>
-                <option value="AB">Vận động khẩn cấp nhóm máu AB</option>
-                <option value="A">Vận động khẩn cấp nhóm máu A</option>
-                <option value="B">Vận động khẩn cấp nhóm máu B</option>
+                <option value="O">Vận động khẩn cấp nhóm máu O (tất cả O+, O-)</option>
+                <option value="O+">Vận động khẩn cấp nhóm máu O+</option>
+                <option value="O-">Vận động khẩn cấp nhóm máu O-</option>
+                <option value="A">Vận động khẩn cấp nhóm máu A (tất cả A+, A-)</option>
+                <option value="A+">Vận động khẩn cấp nhóm máu A+</option>
+                <option value="A-">Vận động khẩn cấp nhóm máu A-</option>
+                <option value="B">Vận động khẩn cấp nhóm máu B (tất cả B+, B-)</option>
+                <option value="B+">Vận động khẩn cấp nhóm máu B+</option>
+                <option value="B-">Vận động khẩn cấp nhóm máu B-</option>
+                <option value="AB">Vận động khẩn cấp nhóm máu AB (tất cả AB+, AB-)</option>
+                <option value="AB+">Vận động khẩn cấp nhóm máu AB+</option>
+                <option value="AB-">Vận động khẩn cấp nhóm máu AB-</option>
               </select>
               <button class="btn btn-warning fw-bold" onclick="callBlood()">Gửi thông báo Email</button>
             </div>
@@ -161,9 +169,17 @@
           <select id="filterBlood" class="form-select form-select-sm" onchange="loadUsers()">
             <option value="">Tất cả nhóm máu</option>
             <option value="O">Nhóm O</option>
+            <option value="O+">Nhóm O+</option>
+            <option value="O-">Nhóm O-</option>
             <option value="A">Nhóm A</option>
+            <option value="A+">Nhóm A+</option>
+            <option value="A-">Nhóm A-</option>
             <option value="B">Nhóm B</option>
+            <option value="B+">Nhóm B+</option>
+            <option value="B-">Nhóm B-</option>
             <option value="AB">Nhóm AB</option>
+            <option value="AB+">Nhóm AB+</option>
+            <option value="AB-">Nhóm AB-</option>
           </select>
         </div>
       </div>
@@ -393,14 +409,14 @@
         body: JSON.stringify({ campaignId: getActiveCampaignId(), bloodType })
       });
       const data = await res.json();
-      showMsg(`Đã gửi ${data.queuedCount} thông báo vận động nhóm máu ${bloodType} vào hàng đợi!`, 'warning');
+      showMsg(data.message || `Đã gửi thông báo vận động nhóm máu ${bloodType}!`, data.success ? 'success' : 'warning');
       refreshAll();
     }
 
     async function loadUsers() {
       const q = document.getElementById('searchInput').value;
       const blood = document.getElementById('filterBlood').value;
-      const users = await (await fetch(`/api/users?q=${encodeURIComponent(q)}&bloodType=${blood}`)).json();
+      const users = await (await fetch(`/api/users?q=${encodeURIComponent(q)}&bloodType=${encodeURIComponent(blood)}`)).json();
       document.getElementById('userTableBody').innerHTML = users.map(u => `
         <tr>
           <td class="fw-bold">@${u.username}</td>
