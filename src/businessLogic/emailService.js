@@ -1,42 +1,40 @@
-const nodemailer = require('nodemailer');
-
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
-
-/**
- * Gửi email thật qua Gmail SMTP (Nodemailer)
- * @param {string} to - Địa chỉ email người nhận
- * @param {string} subject - Tiêu đề email
- * @param {string} text - Nội dung dạng văn bản
- * @param {string} [html] - Nội dung dạng HTML (tùy chọn)
- */
 async function sendEmail(to, subject, text, html) {
-  if (!to || !to.includes('@')) {
-    return { ok: false, reason: 'Email người nhận không hợp lệ' };
-  }
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn('[EmailService] Chưa cấu hình EMAIL_USER hoặc EMAIL_PASS trong Environment');
-    return { ok: false, reason: 'Thiếu cấu hình EMAIL_USER / EMAIL_PASS' };
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.EMAIL_FROM || 'Hệ thống Hiến máu TNUT <onboarding@resend.dev>';
+
+  if (!apiKey) {
+    console.error('[EmailService] Chưa cấu hình RESEND_API_KEY trong Environment');
+    return { ok: false, error: 'Chưa cấu hình RESEND_API_KEY' };
   }
 
   try {
-    const info = await transporter.sendMail({
-      from: `"Hệ thống Hiến máu Tình nguyện" <${process.env.EMAIL_USER}>`,
-      to,
-      subject,
-      text,
-      html: html || undefined
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [to],
+        subject: subject,
+        text: text,
+        html: html || text
+      })
     });
-    console.log(`[EmailService] Đã gửi thành công tới ${to}: ${info.messageId}`);
-    return { ok: true, messageId: info.messageId };
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error(`[EmailService] Lỗi gửi tới ${to}:`, data.message || data);
+      return { ok: false, error: data.message || 'Gửi thất bại' };
+    }
+
+    console.log(`[EmailService] Đã gửi thành công tới ${to} (ID: ${data.id})`);
+    return { ok: true, id: data.id };
   } catch (err) {
-    console.error(`[EmailService] Lỗi gửi tới ${to}:`, err.message);
-    return { ok: false, reason: err.message };
+    console.error(`[EmailService] Lỗi kết nối tới ${to}:`, err.message);
+    return { ok: false, error: err.message };
   }
 }
 
