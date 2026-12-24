@@ -5,210 +5,409 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Điều phối viên – Quản lý Hiến máu TNUT</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+      background-color: #f4f6f9;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* SIDEBAR BÊN TRÁI */
+    .sidebar {
+      width: 260px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .sidebar-menu {
+      padding: 14px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #374151;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .menu-item:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    .menu-item.active {
+      background-color: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+    }
+    .menu-item .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-item i {
+      font-size: 1.15rem;
+    }
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    /* NỘI DUNG BÊN PHẢI */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .content-wrapper {
+      padding: 24px;
+      max-width: 1200px;
+      width: 100%;
+    }
+    .stat-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 18px;
+      height: 100%;
+    }
+    .panel-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      overflow: hidden;
+    }
+    .section-view {
+      display: none;
+    }
+    .section-view.active {
+      display: block;
+    }
+    @media (max-width: 900px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .sidebar-menu {
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+  </style>
 </head>
-<body class="bg-light p-3">
-  <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 bg-white p-3 rounded border shadow-sm gap-2">
-      <div>
-        <h4 class="text-danger fw-bold m-0">Hệ thống Điều phối Hiến máu – TNUT (Admin)</h4>
-        <small class="text-success fw-bold">● Đang đồng bộ tự động (Real-time SSE)</small>
+<body>
+  <div class="admin-layout">
+    <!-- SIDEBAR MENU -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div>
+          <div class="fw-bold text-danger lh-sm">Hiến máu TNUT</div>
+          <small class="text-muted">Trang Quản trị</small>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <label class="small fw-bold m-0">Chiến dịch đang quản lý:</label>
-        <select id="adminCampaignSelect" class="form-select form-select-sm w-auto border-danger fw-bold" onchange="refreshAll()"></select>
-        <button class="btn btn-outline-danger btn-sm fw-bold" onclick="logoutAdmin()">Đăng xuất</button>
-      </div>
-    </div>
 
-    <div id="alertBox" class="alert alert-info d-none fw-bold"></div>
+      <nav class="sidebar-menu">
+        <button class="menu-item active" onclick="switchSection('dashboard', this)">
+          <span class="menu-left"><i class="bi bi-grid-1x2-fill text-primary"></i> Tổng quan</span>
+        </button>
+        <button class="menu-item" onclick="switchSection('campaigns', this)">
+          <span class="menu-left"><i class="bi bi-calendar-event-fill text-danger"></i> Chiến dịch & Ca</span>
+        </button>
+        <button class="menu-item" onclick="switchSection('attendance', this)">
+          <span class="menu-left"><i class="bi bi-clipboard2-check-fill text-success"></i> Điểm danh & KQ</span>
+        </button>
+        <button class="menu-item" onclick="switchSection('requests', this)">
+          <span class="menu-left"><i class="bi bi-person-check-fill text-warning"></i> Duyệt hồ sơ</span>
+          <span class="badge bg-danger rounded-pill" id="pendingReqCount">0</span>
+        </button>
+        <button class="menu-item" onclick="switchSection('notifications', this)">
+          <span class="menu-left"><i class="bi bi-envelope-paper-fill text-info"></i> Điều phối Email</span>
+        </button>
+        <button class="menu-item" onclick="switchSection('students', this)">
+          <span class="menu-left"><i class="bi bi-people-fill text-secondary"></i> DS Sinh viên</span>
+        </button>
+      </nav>
 
-    <!-- 1. THỐNG KÊ & BÁO CÁO CHIẾN DỊCH -->
-    <div class="row g-3 mb-4 text-center">
-      <div class="col-md-3">
-        <div class="card border-primary shadow-sm p-2">
-          <small class="text-muted fw-bold">TỔNG SINH VIÊN HỆ THỐNG</small>
-          <h4 class="text-primary fw-bold m-0" id="statStudents">0</h4>
-        </div>
+      <div class="sidebar-footer">
+        <div class="small text-success fw-bold mb-2 px-2">● Đồng bộ Real-time (SSE)</div>
+        <button class="btn btn-outline-danger btn-sm w-100 fw-bold" onclick="logoutAdmin()">
+          <i class="bi bi-box-arrow-left me-1"></i> Đăng xuất
+        </button>
       </div>
-      <div class="col-md-3">
-        <div class="card border-success shadow-sm p-2">
-          <small class="text-muted fw-bold">ĐÃ ĐĂNG KÝ / SỨC CHỨA</small>
-          <h4 class="text-success fw-bold m-0" id="statCapacity">0 / 0</h4>
-        </div>
-      </div>
-      <div class="col-md-2">
-        <div class="card border-warning shadow-sm p-2">
-          <small class="text-muted fw-bold">ĐÃ HIẾN THÀNH CÔNG</small>
-          <h4 class="text-warning fw-bold m-0" id="statAttended">0</h4>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card border-danger shadow-sm p-2">
-          <small class="text-muted fw-bold">PHÂN BỐ NHÓM MÁU</small>
-          <div class="mt-1" id="statBlood"></div>
-        </div>
-      </div>
-    </div>
+    </aside>
 
-    <!-- 2. QUẢN LÝ CHIẾN DỊCH HIẾN MÁU & DUYỆT CẬP NHẬT THÔNG TIN SINH VIÊN -->
-    <div class="row g-4 mb-4">
-      <div class="col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-danger text-white fw-bold">Tạo mới Chiến dịch Hiến máu</div>
-          <div class="card-body">
-            <div class="row g-2">
-              <div class="col-12">
-                <input id="campName" class="form-control form-control-sm" placeholder="Tên chiến dịch (VD: Giọt Hồng TNUT Đợt 2)">
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="main-area">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div>
+          <h5 class="fw-bold mb-0" id="pageTitle">Tổng quan hệ thống</h5>
+          <small class="text-muted">Hệ thống Điều phối Hiến máu – TNUT (Admin)</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label class="small fw-bold m-0">Chiến dịch:</label>
+          <select id="adminCampaignSelect" class="form-select form-select-sm w-auto border-danger fw-bold" onchange="refreshAll()"></select>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        <div id="alertBox" class="alert alert-info d-none fw-bold"></div>
+
+        <!-- MỤC 1: TỔNG QUAN -->
+        <section id="sec-dashboard" class="section-view active">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="stat-card">
+                <small class="text-muted fw-bold d-block mb-1">TỔNG SINH VIÊN HỆ THỐNG</small>
+                <h2 class="text-primary fw-bold m-0" id="statStudents">0</h2>
               </div>
-              <div class="col-6">
-                <label class="small text-muted">Ngày bắt đầu</label>
-                <input id="campStart" type="date" class="form-control form-control-sm" value="2027-01-15">
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card">
+                <small class="text-muted fw-bold d-block mb-1">ĐÃ ĐĂNG KÝ / SỨC CHỨA</small>
+                <h2 class="text-success fw-bold m-0" id="statCapacity">0 / 0</h2>
               </div>
-              <div class="col-6">
-                <label class="small text-muted">Ngày kết thúc</label>
-                <input id="campEnd" type="date" class="form-control form-control-sm" value="2027-01-16">
-              </div>
-              <div class="col-12">
-                <input id="campDesc" class="form-control form-control-sm" placeholder="Mô tả địa điểm, đối tượng tham gia...">
-              </div>
-              <div class="col-12">
-                <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="createCampaign()">+ Tạo chiến dịch mới</button>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card">
+                <small class="text-muted fw-bold d-block mb-1">ĐÃ HIẾN THÀNH CÔNG</small>
+                <h2 class="text-warning fw-bold m-0" id="statAttended">0</h2>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div class="col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-warning text-dark fw-bold d-flex justify-content-between">
-            <span>Yêu cầu cập nhật thông tin SV chờ xác nhận</span>
-            <span class="badge bg-dark" id="pendingReqCount">0</span>
+          <div class="panel-card p-4">
+            <h6 class="fw-bold mb-3">Phân bố nhóm máu trong hệ thống</h6>
+            <div id="statBlood" class="d-flex flex-wrap gap-2"></div>
           </div>
-          <div class="card-body p-2" style="max-height: 215px; overflow-y: auto;">
-            <div id="pendingRequestsList" class="small text-muted p-2">Không có yêu cầu nào đang chờ duyệt.</div>
-          </div>
-        </div>
-      </div>
-    </div>
+        </section>
 
-    <!-- 3. QUẢN LÝ SỨC CHỨA KHUNG GIỜ & VẬN ĐỘNG NHÓM MÁU / THÔNG BÁO -->
-    <div class="row g-4 mb-4">
-      <div class="col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-primary text-white fw-bold">Quản lý Sức chứa & Khung giờ chiến dịch</div>
-          <div class="card-body">
-            <div class="row g-2 mb-3">
-              <div class="col-4"><input id="startT" class="form-control form-control-sm" value="15:30" placeholder="Bắt đầu"></div>
-              <div class="col-4"><input id="endT" class="form-control form-control-sm" value="17:00" placeholder="Kết thúc"></div>
-              <div class="col-2"><input id="cap" type="number" class="form-control form-control-sm" value="5"></div>
-              <div class="col-2"><button class="btn btn-primary btn-sm w-100" onclick="addSlot()">+ Ca</button></div>
+        <!-- MỤC 2: CHIẾN DỊCH & KHUNG GIỜ -->
+        <section id="sec-campaigns" class="section-view">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="panel-card h-100">
+                <div class="bg-danger text-white fw-bold px-3 py-2">Tạo mới Chiến dịch Hiến máu</div>
+                <div class="p-3">
+                  <div class="row g-2">
+                    <div class="col-12">
+                      <label class="small text-muted">Tên chiến dịch</label>
+                      <input id="campName" class="form-control form-control-sm" placeholder="VD: Giọt Hồng TNUT Đợt 2">
+                    </div>
+                    <div class="col-6">
+                      <label class="small text-muted">Ngày bắt đầu</label>
+                      <input id="campStart" type="date" class="form-control form-control-sm" value="2027-01-15">
+                    </div>
+                    <div class="col-6">
+                      <label class="small text-muted">Ngày kết thúc</label>
+                      <input id="campEnd" type="date" class="form-control form-control-sm" value="2027-01-16">
+                    </div>
+                    <div class="col-12">
+                      <label class="small text-muted">Mô tả</label>
+                      <input id="campDesc" class="form-control form-control-sm" placeholder="Mô tả địa điểm, đối tượng tham gia...">
+                    </div>
+                    <div class="col-12 mt-2">
+                      <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="createCampaign()">+ Tạo chiến dịch mới</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div id="slotList"></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="col-md-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-success text-white fw-bold">Điều phối Nhóm máu & Hàng đợi Thông báo</div>
-          <div class="card-body">
-            <div class="input-group input-group-sm mb-3">
-              <select id="bloodSelect" class="form-select">
-                <option value="O">Vận động khẩn cấp nhóm máu O (tất cả O+, O-)</option>
-                <option value="O+">Vận động khẩn cấp nhóm máu O+</option>
-                <option value="O-">Vận động khẩn cấp nhóm máu O-</option>
-                <option value="A">Vận động khẩn cấp nhóm máu A (tất cả A+, A-)</option>
-                <option value="A+">Vận động khẩn cấp nhóm máu A+</option>
-                <option value="A-">Vận động khẩn cấp nhóm máu A-</option>
-                <option value="B">Vận động khẩn cấp nhóm máu B (tất cả B+, B-)</option>
-                <option value="B+">Vận động khẩn cấp nhóm máu B+</option>
-                <option value="B-">Vận động khẩn cấp nhóm máu B-</option>
-                <option value="AB">Vận động khẩn cấp nhóm máu AB (tất cả AB+, AB-)</option>
-                <option value="AB+">Vận động khẩn cấp nhóm máu AB+</option>
-                <option value="AB-">Vận động khẩn cấp nhóm máu AB-</option>
-              </select>
-              <button class="btn btn-warning fw-bold" onclick="callBlood()">Gửi thông báo Email</button>
+            <div class="col-lg-7">
+              <div class="panel-card h-100">
+                <div class="bg-primary text-white fw-bold px-3 py-2">Quản lý Sức chứa & Khung giờ chiến dịch</div>
+                <div class="p-3">
+                  <div class="row g-2 mb-3">
+                    <div class="col-4"><input id="startT" class="form-control form-control-sm" value="15:30" placeholder="Bắt đầu"></div>
+                    <div class="col-4"><input id="endT" class="form-control form-control-sm" value="17:00" placeholder="Kết thúc"></div>
+                    <div class="col-2"><input id="cap" type="number" class="form-control form-control-sm" value="5"></div>
+                    <div class="col-2"><button class="btn btn-primary btn-sm w-100" onclick="addSlot()">+ Ca</button></div>
+                  </div>
+                  <div id="slotList"></div>
+                </div>
+              </div>
             </div>
-            <ul id="notifList" class="list-group small" style="max-height: 180px; overflow-y: auto;"></ul>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
 
-    <!-- 4. QUẢN LÝ ĐIỂM DANH & CẬP NHẬT KẾT QUẢ SAU HIẾN MÁU -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-header bg-dark text-white fw-bold">
-        Điểm danh & Cập nhật Kết quả sau hiến máu (Chiến dịch đang chọn)
-      </div>
-      <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-sm table-bordered table-hover bg-white align-middle mb-0">
-            <thead class="table-secondary">
-              <tr>
-                <th>Sinh viên</th>
-                <th>Nhóm máu</th>
-                <th>Khung giờ ĐK</th>
-                <th>Trạng thái tham gia</th>
-                <th>Kết quả sau hiến máu</th>
-                <th class="text-center">Cập nhật điểm danh & Kết quả</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+        <!-- MỤC 3: ĐIỂM DANH & KẾT QUẢ -->
+        <section id="sec-attendance" class="section-view">
+          <div class="panel-card">
+            <div class="bg-dark text-white fw-bold px-3 py-2">
+              Điểm danh & Cập nhật Kết quả sau hiến máu (Chiến dịch đang chọn)
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover bg-white align-middle mb-0">
+                <thead class="table-secondary">
+                  <tr>
+                    <th>Sinh viên</th>
+                    <th>Nhóm máu</th>
+                    <th>Khung giờ ĐK</th>
+                    <th>Trạng thái tham gia</th>
+                    <th>Kết quả sau hiến máu</th>
+                    <th class="text-center">Cập nhật điểm danh & Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-    <!-- 5. DANH SÁCH HỒ SƠ SINH VIÊN HỆ THỐNG -->
-    <div class="card shadow-sm">
-      <div class="card-header bg-secondary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span>Danh sách Sinh viên Hệ thống</span>
-        <div class="d-flex gap-2">
-          <input id="searchInput" class="form-control form-control-sm" placeholder="Tìm tên, mã SV..." oninput="loadUsers()">
-          <select id="filterBlood" class="form-select form-select-sm" onchange="loadUsers()">
-            <option value="">Tất cả nhóm máu</option>
-            <option value="O">Nhóm O</option>
-            <option value="O+">Nhóm O+</option>
-            <option value="O-">Nhóm O-</option>
-            <option value="A">Nhóm A</option>
-            <option value="A+">Nhóm A+</option>
-            <option value="A-">Nhóm A-</option>
-            <option value="B">Nhóm B</option>
-            <option value="B+">Nhóm B+</option>
-            <option value="B-">Nhóm B-</option>
-            <option value="AB">Nhóm AB</option>
-            <option value="AB+">Nhóm AB+</option>
-            <option value="AB-">Nhóm AB-</option>
-          </select>
-        </div>
+        <!-- MỤC 4: DUYỆT CẬP NHẬT HỒ SƠ -->
+        <section id="sec-requests" class="section-view">
+          <div class="panel-card">
+            <div class="bg-warning text-dark fw-bold px-3 py-2">
+              Yêu cầu cập nhật thông tin Sinh viên chờ xác nhận
+            </div>
+            <div class="p-3" id="pendingRequestsList">Không có yêu cầu nào đang chờ duyệt.</div>
+          </div>
+        </section>
+
+        <!-- MỤC 5: ĐIỀU PHỐI NHÓM MÁU & EMAIL -->
+        <section id="sec-notifications" class="section-view">
+          <div class="panel-card">
+            <div class="bg-success text-white fw-bold px-3 py-2">
+              Điều phối Nhóm máu & Hàng đợi Thông báo Email
+            </div>
+            <div class="p-3">
+              <div class="input-group input-group-sm mb-3">
+                <select id="bloodSelect" class="form-select">
+                  <option value="O">Vận động khẩn cấp nhóm máu O (tất cả O+, O-)</option>
+                  <option value="O+">Vận động khẩn cấp nhóm máu O+</option>
+                  <option value="O-">Vận động khẩn cấp nhóm máu O-</option>
+                  <option value="A">Vận động khẩn cấp nhóm máu A (tất cả A+, A-)</option>
+                  <option value="A+">Vận động khẩn cấp nhóm máu A+</option>
+                  <option value="A-">Vận động khẩn cấp nhóm máu A-</option>
+                  <option value="B">Vận động khẩn cấp nhóm máu B (tất cả B+, B-)</option>
+                  <option value="B+">Vận động khẩn cấp nhóm máu B+</option>
+                  <option value="B-">Vận động khẩn cấp nhóm máu B-</option>
+                  <option value="AB">Vận động khẩn cấp nhóm máu AB (tất cả AB+, AB-)</option>
+                  <option value="AB+">Vận động khẩn cấp nhóm máu AB+</option>
+                  <option value="AB-">Vận động khẩn cấp nhóm máu AB-</option>
+                </select>
+                <button class="btn btn-warning fw-bold" onclick="callBlood()">Gửi thông báo Email</button>
+              </div>
+              <ul id="notifList" class="list-group small" style="max-height: 420px; overflow-y: auto;"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 6: DANH SÁCH SINH VIÊN -->
+        <section id="sec-students" class="section-view">
+          <div class="panel-card">
+            <div class="bg-secondary text-white fw-bold px-3 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span>Danh sách Sinh viên Hệ thống</span>
+              <div class="d-flex gap-2">
+                <input id="searchInput" class="form-control form-control-sm" placeholder="Tìm tên, mã SV..." oninput="loadUsers()">
+                <select id="filterBlood" class="form-select form-select-sm" onchange="loadUsers()">
+                  <option value="">Tất cả nhóm máu</option>
+                  <option value="O">Nhóm O</option>
+                  <option value="O+">Nhóm O+</option>
+                  <option value="O-">Nhóm O-</option>
+                  <option value="A">Nhóm A</option>
+                  <option value="A+">Nhóm A+</option>
+                  <option value="A-">Nhóm A-</option>
+                  <option value="B">Nhóm B</option>
+                  <option value="B+">Nhóm B+</option>
+                  <option value="B-">Nhóm B-</option>
+                  <option value="AB">Nhóm AB</option>
+                  <option value="AB+">Nhóm AB+</option>
+                  <option value="AB-">Nhóm AB-</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+              <table class="table table-sm table-bordered bg-white align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tài khoản</th>
+                    <th>Họ tên</th>
+                    <th>SĐT / Email</th>
+                    <th>Địa chỉ</th>
+                    <th>Nhóm máu</th>
+                    <th>Hiến gần nhất</th>
+                    <th class="text-center">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="card-body p-0">
-        <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
-          <table class="table table-sm table-bordered bg-white align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Tài khoản</th>
-                <th>Họ tên</th>
-                <th>SĐT / Email</th>
-                <th>Địa chỉ</th>
-                <th>Nhóm máu</th>
-                <th>Hiến gần nhất</th>
-                <th class="text-center">Xóa</th>
-              </tr>
-            </thead>
-            <tbody id="userTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    </main>
   </div>
 
   <script>
-    // Kiểm tra quyền Điều phối viên
     const currentUser = JSON.parse(localStorage.getItem('tnut_user') || 'null');
     if (!currentUser || currentUser.role !== 'COORDINATOR') {
       window.location.href = '/';
+    }
+
+    const sectionTitles = {
+      dashboard: 'Tổng quan hệ thống',
+      campaigns: 'Quản lý Chiến dịch & Khung giờ',
+      attendance: 'Điểm danh & Kết quả sau hiến máu',
+      requests: 'Duyệt yêu cầu cập nhật hồ sơ',
+      notifications: 'Điều phối Nhóm máu & Gửi Email',
+      students: 'Danh sách Sinh viên Hệ thống'
+    };
+
+    function switchSection(name, btn) {
+      document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = sectionTitles[name] || 'Quản trị';
     }
 
     function logoutAdmin() {
@@ -261,7 +460,7 @@
       document.getElementById('statCapacity').textContent = `${stats.totalRegistered} / ${stats.totalCapacity}`;
       document.getElementById('statAttended').textContent = stats.totalAttended;
       document.getElementById('statBlood').innerHTML = stats.byBloodType.map(b =>
-        `<span class="badge bg-danger me-1">Nhóm ${b.blood_type}: ${b.count}</span>`
+        `<span class="badge bg-danger fs-6 px-3 py-2">Nhóm ${b.blood_type}: ${b.count}</span>`
       ).join('');
     }
 
@@ -270,16 +469,16 @@
       document.getElementById('pendingReqCount').textContent = list.length;
       const box = document.getElementById('pendingRequestsList');
       if (list.length === 0) {
-        box.innerHTML = '<div class="p-2 text-muted">Không có yêu cầu cập nhật nào đang chờ duyệt.</div>';
+        box.innerHTML = '<div class="text-muted">Không có yêu cầu cập nhật nào đang chờ duyệt.</div>';
         return;
       }
       box.innerHTML = list.map(r => `
-        <div class="border rounded p-2 mb-2 bg-white">
+        <div class="border rounded p-3 mb-2 bg-light">
           <div class="fw-bold text-primary">@${r.username} → ${r.full_name} (Nhóm ${r.blood_type})</div>
-          <div class="text-muted">SĐT: ${r.phone || '-'} | Email: ${r.email || '-'} | Đ/C: ${r.address || '-'}</div>
-          <div class="mt-1 d-flex gap-2">
-            <button class="btn btn-xs btn-success py-0 px-2" onclick="reviewRequest(${r.id}, true)">Xác nhận duyệt</button>
-            <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="reviewRequest(${r.id}, false)">Từ chối</button>
+          <div class="text-muted small">SĐT: ${r.phone || '-'} | Email: ${r.email || '-'} | Đ/C: ${r.address || '-'}</div>
+          <div class="mt-2 d-flex gap-2">
+            <button class="btn btn-sm btn-success py-1 px-3" onclick="reviewRequest(${r.id}, true)">Xác nhận duyệt</button>
+            <button class="btn btn-sm btn-outline-danger py-1 px-3" onclick="reviewRequest(${r.id}, false)">Từ chối</button>
           </div>
         </div>
       `).join('');
@@ -312,7 +511,7 @@
 
       const notifs = await (await fetch('/api/notifications')).json();
       document.getElementById('notifList').innerHTML = notifs.map(n => `
-        <li class="list-group-item d-flex justify-content-between align-items-center py-1">
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2">
           <span>${n.content}</span>
           <span class="badge ${n.status === 'SENT' ? 'bg-success' : 'bg-warning text-dark'}">${n.status}</span>
         </li>
@@ -341,8 +540,8 @@
             <td>${badge}</td>
             <td class="small">${resultText}</td>
             <td class="text-center">
-              <button class="btn btn-xs btn-success py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ATTENDED')">Đã tham gia + KQ</button>
-              <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ABSENT')">Vắng / Không đủ ĐK</button>
+              <button class="btn btn-sm btn-success py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ATTENDED')">Đã tham gia + KQ</button>
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="markAttendance(${r.reg_id}, 'ABSENT')">Vắng / Không đủ ĐK</button>
             </td>
           </tr>
         `;
@@ -426,7 +625,7 @@
           <td><span class="badge bg-danger">${u.blood_type}</span></td>
           <td class="small">${u.last_donation_date || 'Chưa có'}</td>
           <td class="text-center">
-            <button class="btn btn-xs btn-danger py-0 px-2" onclick="deleteUser(${u.id})">Xóa</button>
+            <button class="btn btn-sm btn-danger py-0 px-2" onclick="deleteUser(${u.id})">Xóa</button>
           </td>
         </tr>
       `).join('');
