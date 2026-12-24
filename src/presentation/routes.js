@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const getDb = require('../dataAccess/db');
 const donationService = require('../businessLogic/donationService');
+const { sendEmail } = require('../businessLogic/emailService');
 
 // SSE real-time
 let clients = [];
@@ -26,11 +27,13 @@ router.post('/auth/login', async (req, res) => {
   res.json(await donationService.loginAccount(username, password, role));
 });
 
-// Users (Admin danh sách sinh viên + Tìm kiếm/Lọc + Xóa)
+// Users (Admin danh sách sinh viên + Tìm kiếm/Lọc nhóm máu bao gồm Rh + Xóa)
 router.get('/users', async (req, res) => {
   const db = await getDb();
   const { search = '', q = '', bloodType = '' } = req.query;
   const keyword = (search || q).trim();
+  const bt = bloodType.trim();
+
   let sql = `SELECT id, username, role, student_code, full_name, address, phone, email, blood_type, last_donation_date FROM users WHERE role = 'STUDENT'`;
   const params = [];
 
@@ -39,9 +42,14 @@ router.get('/users', async (req, res) => {
     const kw = `%${keyword.toLowerCase()}%`;
     params.push(kw, kw, kw);
   }
-  if (bloodType.trim()) {
-    sql += ` AND blood_type = ?`;
-    params.push(bloodType.trim());
+  if (bt) {
+    if (['A', 'B', 'O', 'AB'].includes(bt)) {
+      sql += ` AND (blood_type = ? OR blood_type = ? OR blood_type = ?)`;
+      params.push(bt, `${bt}+`, `${bt}-`);
+    } else {
+      sql += ` AND blood_type = ?`;
+      params.push(bt);
+    }
   }
   sql += ` ORDER BY id DESC`;
 
@@ -255,7 +263,7 @@ router.post('/profile-requests/:id/reject', async (req, res) => {
   res.json({ success: true, message: 'Đã từ chối yêu cầu' });
 });
 
-// Notifications (Hàng đợi thông báo Email)
+// Notifications (Hàng đợi thông báo Email + Gửi email thật bằng Nodemailer)
 router.get('/notifications', async (req, res) => {
   const db = await getDb();
   res.json(await db.all(`
@@ -269,18 +277,69 @@ router.get('/notifications', async (req, res) => {
 
 async function handleBroadcast(req, res) {
   const db = await getDb();
-  const bloodType = req.body.bloodType ?? req.body.blood_type ?? 'O';
+  const bloodType = (req.body.bloodType ?? req.body.blood_type ?? 'O').trim();
   const message = req.body.message ?? req.body.content;
-  const content = message || `Vận động khẩn cấp nhóm máu ${bloodType}`;
-  const users = await db.all(`SELECT id FROM users WHERE role = 'STUDENT' AND blood_type = ?`, [bloodType]);
-  for (const u of users) {
-    await db.run(
-      `INSERT INTO notifications (user_id, content, status, sent_at) VALUES (?, ?, 'SENT', CURRENT_TIMESTAMP)`,
-      [u.id, content]
+  const content = message || `Vận động khẩn cấp hiến máu nhóm máu ${bloodType}`;
+
+  let users;
+  if (['A', 'B', 'O', 'AB'].includes(bloodType)) {
+    users = await db.all(
+      `SELECT id, full_name, email FROM users WHERE role = 'STUDENT' AND (blood_type = ? OR blood_type = ? OR blood_type = ?)`,
+      [bloodType, `${bloodType}+`, `${bloodType}-`]
+    );
+  } else {
+    users = await db.all(
+      `SELECT id, full_name, email FROM users WHERE role = 'STUDENT' AND blood_type = ?`,
+      [bloodType]
     );
   }
+
+  let sentCount = 0;
+  let failedCount = 0;
+
+  for (const u of users) {
+    let status = 'FAILED';
+
+    if (u.email && u.email.includes('@')) {
+      const htmlContent = `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222;">
+          <h2 style="color: #d32f2f;">🩸 Vận động khẩn cấp hiến máu nhóm ${bloodType}</h2>
+          <p>Chào <strong>${u.full_name || 'bạn'}</strong>,</p>
+          <p>${content}</p>
+          <p>Nếu bạn đủ điều kiện sức khỏe, hãy đăng nhập hệ thống để đăng ký khung giờ tham gia gần nhất.</p>
+          <hr style="border:none;border-top:1px solid #eee;margin:20px 0;" />
+          <small style="color:#666;">Email tự động từ Hệ thống Quản lý Hiến máu Tình nguyện.</small>
+        </div>
+      `;
+
+      const mailRes = await sendEmail(
+        u.email,
+        `[Khẩn cấp] Vận động hiến máu nhóm ${bloodType}`,
+        `Chào ${u.full_name || 'bạn'},\n\n${content}`,
+        htmlContent
+      );
+
+      if (mailRes.ok) {
+        status = 'SENT';
+        sentCount++;
+      } else {
+        failedCount++;
+      }
+    } else {
+      failedCount++;
+    }
+
+    await db.run(
+      `INSERT INTO notifications (user_id, content, status, sent_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)`,
+      [u.id, content, status]
+    );
+  }
+
   notifyAll();
-  res.json({ success: true, message: `Đã gửi thông báo đến ${users.length} sinh viên` });
+  res.json({
+    success: true,
+    message: `Đã xử lý ${users.length} sinh viên nhóm ${bloodType}: gửi thành công ${sentCount} email, thất bại/thiếu email ${failedCount}.`
+  });
 }
 router.post('/notifications/broadcast', handleBroadcast);
 router.post('/coordinator/call-blood', handleBroadcast);
