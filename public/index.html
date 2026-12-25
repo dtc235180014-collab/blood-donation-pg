@@ -332,20 +332,12 @@
         <button class="menu-item" onclick="switchStudentTab('history', this)">
           <i class="bi bi-clock-history text-success"></i> Lịch sử hiến máu
         </button>
-        <hr class="my-2 text-muted opacity-25">
-        <button class="menu-item" onclick="switchStudentTab('benefits', this)">
-          <i class="bi bi-gift-fill text-warning"></i> Quyền lợi người hiến máu
-        </button>
-        <button class="menu-item" onclick="switchStudentTab('criteria', this)">
-          <i class="bi bi-shield-check text-info"></i> Tiêu chuẩn hiến máu
-        </button>
-        <button class="menu-item" onclick="switchStudentTab('advice', this)">
-          <i class="bi bi-heart-pulse-fill text-danger"></i> Lời khuyên trước & sau
+        <button class="menu-item" onclick="switchStudentTab('handbook', this)">
+          <i class="bi bi-journal-medical text-warning"></i> Cẩm nang hiến máu
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="small text-success fw-bold mb-2 px-2">● Đồng bộ Real-time (SSE)</div>
         <button class="btn btn-outline-danger btn-sm w-100 fw-bold" onclick="logout()">
           <i class="bi bi-box-arrow-left me-1"></i> Đăng xuất
         </button>
@@ -443,131 +435,130 @@
           </div>
         </section>
 
-        <!-- MỤC 4: QUYỀN LỢI CỦA NGƯỜI HIẾN MÁU (ẢNH 2) -->
-        <section id="sec-benefits" class="student-section">
-          <div class="benefit-banner">
-            <div class="benefit-left">
-              <h2 class="fw-bold mb-2">Quyền lợi của người hiến máu</h2>
-              <p class="mb-0">Người hiến máu tình nguyện sẽ được hưởng các quyền lợi bồi dưỡng trực tiếp sau:</p>
+        <!-- MỤC 4: CẨM NANG HIẾN MÁU (GỘP 3 MỤC: QUYỀN LỢI + TIÊU CHUẨN + LỜI KHUYÊN) -->
+        <section id="sec-handbook" class="student-section">
+          <div class="d-flex flex-column gap-4">
+            <!-- PHẦN 1: QUYỀN LỢI CỦA NGƯỜI HIẾN MÁU -->
+            <div class="benefit-banner">
+              <div class="benefit-left">
+                <h2 class="fw-bold mb-2">Quyền lợi của người hiến máu</h2>
+                <p class="mb-0">Người hiến máu tình nguyện sẽ được hưởng các quyền lợi bồi dưỡng trực tiếp sau:</p>
+              </div>
+              <div class="benefit-right">
+                <h4 class="fw-bold mb-3">Được bồi dưỡng trực tiếp</h4>
+                <ul class="mb-0 ps-3" style="line-height: 1.8;">
+                  <li>Ăn nhẹ, nước uống tại chỗ: tương đương <b>30.000 đồng</b> (01 chai trà xanh không độ, 01 hộp chocopie 66g, 01 hộp bánh Goute 35,5g).</li>
+                  <li>Hỗ trợ chi phí đi lại (bằng tiền mặt): <b>50.000 đồng</b>.</li>
+                  <li>Nhận phần quà tặng giá trị tương đương:
+                    <ul class="mt-1">
+                      <li><b>100.000đ</b> khi hiến máu 250ml</li>
+                      <li><b>150.000đ</b> khi hiến máu 350ml</li>
+                      <li><b>180.000đ</b> khi hiến máu 450ml</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
             </div>
-            <div class="benefit-right">
-              <h4 class="fw-bold mb-3">Được bồi dưỡng trực tiếp</h4>
-              <ul class="mb-0 ps-3" style="line-height: 1.8;">
-                <li>Ăn nhẹ, nước uống tại chỗ: tương đương <b>30.000 đồng</b> (01 chai trà xanh không độ, 01 hộp chocopie 66g, 01 hộp bánh Goute 35,5g).</li>
-                <li>Hỗ trợ chi phí đi lại (bằng tiền mặt): <b>50.000 đồng</b>.</li>
-                <li>Nhận phần quà tặng giá trị tương đương:
-                  <ul class="mt-1">
-                    <li><b>100.000đ</b> khi hiến máu 250ml</li>
-                    <li><b>150.000đ</b> khi hiến máu 350ml</li>
-                    <li><b>180.000đ</b> khi hiến máu 450ml</li>
-                  </ul>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
 
-        <!-- MỤC 5: TIÊU CHUẨN THAM GIA HIẾN MÁU (ẢNH 3) -->
-        <section id="sec-criteria" class="student-section">
-          <div class="p-4 rounded-4" style="background: #1e4b8f;">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <div class="criteria-card d-flex flex-column justify-content-center" style="background: #facc15; color: #1e3a8a;">
-                  <h3 class="fw-bold mb-2">Tiêu chuẩn tham gia hiến máu</h3>
-                  <p class="small mb-0">Vui lòng kiểm tra đầy đủ các điều kiện sức khỏe trước khi đăng ký.</p>
+            <!-- PHẦN 2: TIÊU CHUẨN THAM GIA HIẾN MÁU -->
+            <div class="p-4 rounded-4" style="background: #1e4b8f;">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="criteria-card d-flex flex-column justify-content-center" style="background: #facc15; color: #1e3a8a;">
+                    <h3 class="fw-bold mb-2">Tiêu chuẩn tham gia hiến máu</h3>
+                    <p class="small mb-0">Vui lòng kiểm tra đầy đủ các điều kiện sức khỏe trước khi đăng ký.</p>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-person-vcard"></i></div>
-                  <div class="fw-semibold">Mang theo chứng minh nhân dân / CCCD / hộ chiếu</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-person-vcard"></i></div>
+                    <div class="fw-semibold">Mang theo chứng minh nhân dân / CCCD / hộ chiếu</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-virus"></i></div>
-                  <div class="fw-semibold">Không mắc hoặc có nguy cơ lây nhiễm HIV, viêm gan B, C và các virus lây qua đường truyền máu</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-virus"></i></div>
+                    <div class="fw-semibold">Không mắc hoặc có nguy cơ lây nhiễm HIV, viêm gan B, C và các virus lây qua đường truyền máu</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-ban"></i></div>
-                  <div class="fw-semibold">Không nghiện ma túy, rượu bia và các chất kích thích</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-ban"></i></div>
+                    <div class="fw-semibold">Không nghiện ma túy, rượu bia và các chất kích thích</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-speedometer2"></i></div>
-                  <div class="fw-semibold">Cân nặng: Nam ≥ 45 kg, Nữ ≥ 45 kg</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-speedometer2"></i></div>
+                    <div class="fw-semibold">Cân nặng: Nam ≥ 45 kg, Nữ ≥ 45 kg</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-heart-pulse"></i></div>
-                  <div class="fw-semibold">Không mắc các bệnh mãn tính hoặc cấp tính về tim mạch, huyết áp, hô hấp, dạ dày...</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-heart-pulse"></i></div>
+                    <div class="fw-semibold">Không mắc các bệnh mãn tính hoặc cấp tính về tim mạch, huyết áp, hô hấp, dạ dày...</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-clipboard2-data"></i></div>
-                  <div class="fw-semibold">Chỉ số huyết sắc tố (Hb) ≥ 120g/l (≥ 125g/l nếu hiến từ 350ml trở lên)</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-clipboard2-data"></i></div>
+                    <div class="fw-semibold">Chỉ số huyết sắc tố (Hb) ≥ 120g/l (≥ 125g/l nếu hiến từ 350ml trở lên)</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-person-check"></i></div>
-                  <div class="fw-semibold">Người khỏe mạnh trong độ tuổi từ đủ 18 đến 60 tuổi</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-person-check"></i></div>
+                    <div class="fw-semibold">Người khỏe mạnh trong độ tuổi từ đủ 18 đến 60 tuổi</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-calendar-week"></i></div>
-                  <div class="fw-semibold">Thời gian tối thiểu giữa 2 lần hiến máu là 12 tuần đối với cả Nam và Nữ</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-calendar-week"></i></div>
+                    <div class="fw-semibold">Thời gian tối thiểu giữa 2 lần hiến máu là 12 tuần đối với cả Nam và Nữ</div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-4">
-                <div class="criteria-card">
-                  <div class="criteria-icon"><i class="bi bi-eyedropper"></i></div>
-                  <div class="fw-semibold">Kết quả test nhanh âm tính với kháng nguyên bề mặt của siêu vi B</div>
+                <div class="col-md-4">
+                  <div class="criteria-card">
+                    <div class="criteria-icon"><i class="bi bi-eyedropper"></i></div>
+                    <div class="fw-semibold">Kết quả test nhanh âm tính với kháng nguyên bề mặt của siêu vi B</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        <!-- MỤC 6: LỜI KHUYÊN TRƯỚC VÀ SAU HIẾN MÁU (ẢNH 4) -->
-        <section id="sec-advice" class="student-section">
-          <div class="p-4 rounded-4" style="background: #1e4b8f;">
-            <h3 class="fw-bold mb-4" style="color: #facc15;">Những lời khuyên trước và sau khi hiến máu</h3>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="advice-card">
-                  <h4 class="fw-bold text-info mb-3"><i class="bi bi-check-circle me-2"></i>Nên:</h4>
-                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
-                    <li>Ăn nhẹ và uống nhiều nước (300–500ml) trước khi hiến máu.</li>
-                    <li>Đè chặt miếng bông gòn cầm máu nơi kim chích 10 phút, giữ băng keo cá nhân trong 4–6 giờ.</li>
-                    <li>Nằm và ngồi nghỉ tại chỗ 10 phút sau khi hiến máu.</li>
-                    <li>Nằm nghỉ đầu thấp, kê chân cao nếu thấy chóng mặt, mệt, buồn nôn.</li>
-                    <li>Chườm lạnh (túi chườm chuyên dụng hoặc cho đá vào khăn) chườm vết chích nếu bị sưng, bầm tím.</li>
-                  </ul>
+            <!-- PHẦN 3: LỜI KHUYÊN TRƯỚC VÀ SAU HIẾN MÁU -->
+            <div class="p-4 rounded-4" style="background: #1e4b8f;">
+              <h3 class="fw-bold mb-4" style="color: #facc15;">Những lời khuyên trước và sau khi hiến máu</h3>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="advice-card">
+                    <h4 class="fw-bold text-info mb-3"><i class="bi bi-check-circle me-2"></i>Nên:</h4>
+                    <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                      <li>Ăn nhẹ và uống nhiều nước (300–500ml) trước khi hiến máu.</li>
+                      <li>Đè chặt miếng bông gòn cầm máu nơi kim chích 10 phút, giữ băng keo cá nhân trong 4–6 giờ.</li>
+                      <li>Nằm và ngồi nghỉ tại chỗ 10 phút sau khi hiến máu.</li>
+                      <li>Nằm nghỉ đầu thấp, kê chân cao nếu thấy chóng mặt, mệt, buồn nôn.</li>
+                      <li>Chườm lạnh (túi chườm chuyên dụng hoặc cho đá vào khăn) chườm vết chích nếu bị sưng, bầm tím.</li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-6 d-flex flex-column gap-3">
-                <div class="advice-card">
-                  <h4 class="fw-bold text-danger mb-3"><i class="bi bi-x-circle me-2"></i>Không nên:</h4>
-                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
-                    <li>Uống sữa, rượu bia trước khi hiến máu.</li>
-                    <li>Lái xe đi xa, khuân vác, làm việc nặng hoặc luyện tập thể thao gắng sức trong ngày lấy máu.</li>
-                  </ul>
-                </div>
-                <div class="advice-card">
-                  <h4 class="fw-bold text-warning mb-3"><i class="bi bi-exclamation-circle me-2"></i>Lưu ý:</h4>
-                  <p class="mb-2 fw-semibold">Nếu phát hiện chảy máu tại chỗ chích:</p>
-                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
-                    <li>Giơ tay cao.</li>
-                    <li>Lấy tay kia ấn nhẹ vào miếng bông hoặc băng dính.</li>
-                    <li>Liên hệ nhân viên y tế để được hỗ trợ khi cần thiết.</li>
-                  </ul>
+                <div class="col-md-6 d-flex flex-column gap-3">
+                  <div class="advice-card">
+                    <h4 class="fw-bold text-danger mb-3"><i class="bi bi-x-circle me-2"></i>Không nên:</h4>
+                    <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                      <li>Uống sữa, rượu bia trước khi hiến máu.</li>
+                      <li>Lái xe đi xa, khuân vác, làm việc nặng hoặc luyện tập thể thao gắng sức trong ngày lấy máu.</li>
+                    </ul>
+                  </div>
+                  <div class="advice-card">
+                    <h4 class="fw-bold text-warning mb-3"><i class="bi bi-exclamation-circle me-2"></i>Lưu ý:</h4>
+                    <p class="mb-2 fw-semibold">Nếu phát hiện chảy máu tại chỗ chích:</p>
+                    <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                      <li>Giơ tay cao.</li>
+                      <li>Lấy tay kia ấn nhẹ vào miếng bông hoặc băng dính.</li>
+                      <li>Liên hệ nhân viên y tế để được hỗ trợ khi cần thiết.</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -586,9 +577,7 @@
       register: 'Đăng ký tham gia hiến máu',
       profile: 'Thông tin cá nhân',
       history: 'Lịch sử hiến máu',
-      benefits: 'Quyền lợi của người hiến máu',
-      criteria: 'Tiêu chuẩn tham gia hiến máu',
-      advice: 'Lời khuyên trước và sau khi hiến máu'
+      handbook: 'Cẩm nang hiến máu'
     };
 
     function switchStudentTab(tabName, btn) {
