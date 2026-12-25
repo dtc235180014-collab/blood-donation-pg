@@ -74,6 +74,9 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
     .sidebar-brand {
       padding: 20px 18px;
@@ -141,6 +144,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 101;
     }
     .content-wrapper {
       padding: 24px;
@@ -152,6 +158,15 @@
     }
     .student-section.active {
       display: block;
+    }
+
+    /* GHIM KHUNG ĐĂNG KÝ HIẾN MÁU LÊN TRÊN */
+    #sec-register .card-header {
+      position: sticky;
+      top: 72px;
+      z-index: 100;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
     }
 
     /* BANNER TRANG CHỦ */
@@ -221,6 +236,8 @@
       }
       .sidebar {
         width: 100%;
+        height: auto;
+        position: static;
         border-right: none;
         border-bottom: 1px solid #e5e7eb;
       }
@@ -228,6 +245,9 @@
         flex-direction: row;
         overflow-x: auto;
         white-space: nowrap;
+      }
+      #sec-register .card-header {
+        top: 64px;
       }
     }
   </style>
@@ -335,9 +355,6 @@
         <button class="menu-item active" id="nav-home" onclick="switchStudentTab('home', this)">
           <i class="bi bi-house-heart-fill text-danger"></i> Trang chủ
         </button>
-        <button class="menu-item" id="nav-register" onclick="switchStudentTab('register', this)">
-          <i class="bi bi-droplet-fill text-danger"></i> Đăng ký hiến máu
-        </button>
         <button class="menu-item" id="nav-profile" onclick="switchStudentTab('profile', this)">
           <i class="bi bi-person-lines-fill text-primary"></i> Thông tin cá nhân
         </button>
@@ -360,6 +377,9 @@
           <h5 class="fw-bold mb-0" id="studentPageTitle">Trang chủ</h5>
           <small class="text-muted">Xin chào: <b id="studentWelcome"></b></small>
         </div>
+        <button class="btn btn-danger btn-sm fw-bold px-3" onclick="goToRegister()">
+          <i class="bi bi-droplet-fill me-1"></i> Đăng ký hiến máu
+        </button>
       </header>
 
       <div class="content-wrapper">
@@ -617,7 +637,7 @@
     }
 
     function goToRegister() {
-      switchStudentTab('register', document.getElementById('nav-register'));
+      switchStudentTab('register', null);
     }
 
     function selectLoginRole(role) {
