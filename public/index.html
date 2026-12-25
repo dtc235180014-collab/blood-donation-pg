@@ -169,13 +169,16 @@
       border-bottom: 1px solid #e5e7eb;
     }
 
-    /* BANNER TRANG CHỦ */
+    /* BANNER TRANG CHỦ (GHIM CỐ ĐỊNH LÊN TRÊN) */
     .home-hero {
       background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
       color: #ffffff;
       border-radius: 16px;
-      padding: 32px;
+      padding: 24px 28px;
       box-shadow: 0 8px 24px rgba(220, 38, 38, 0.18);
+      position: sticky;
+      top: 72px;
+      z-index: 99;
     }
 
     /* THẺ QUYỀN LỢI, TIÊU CHUẨN & LỜI KHUYÊN */
@@ -246,7 +249,8 @@
         overflow-x: auto;
         white-space: nowrap;
       }
-      #sec-register .card-header {
+      #sec-register .card-header,
+      .home-hero {
         top: 64px;
       }
     }
@@ -355,6 +359,9 @@
         <button class="menu-item active" id="nav-home" onclick="switchStudentTab('home', this)">
           <i class="bi bi-house-heart-fill text-danger"></i> Trang chủ
         </button>
+        <button class="menu-item" id="nav-register" onclick="switchStudentTab('register', this)">
+          <i class="bi bi-droplet-fill text-danger"></i> Đăng ký hiến máu
+        </button>
         <button class="menu-item" id="nav-profile" onclick="switchStudentTab('profile', this)">
           <i class="bi bi-person-lines-fill text-primary"></i> Thông tin cá nhân
         </button>
@@ -383,10 +390,10 @@
       </header>
 
       <div class="content-wrapper">
-        <!-- MỤC 1: TRANG CHỦ (GỘP QUYỀN LỢI + TIÊU CHUẨN + LỜI KHUYÊN + NÚT ĐĂNG KÝ) -->
+        <!-- MỤC 1: TRANG CHỦ (GỘP QUYỀN LỢI + TIÊU CHUẨN + LỜI KHUYÊN + BANNER ĐỎ ĐƯỢC GHIM) -->
         <section id="sec-home" class="student-section active">
           <div class="d-flex flex-column gap-4">
-            <!-- BANNER ĐẦU TRANG + NÚT ĐĂNG KÝ -->
+            <!-- BANNER ĐỎ ĐƯỢC GHIM CỐ ĐỊNH + NÚT ĐĂNG KÝ -->
             <div class="home-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
               <div>
                 <h2 class="fw-bold mb-2">Mỗi giọt máu cho đi, một cuộc đời ở lại</h2>
@@ -637,7 +644,7 @@
     }
 
     function goToRegister() {
-      switchStudentTab('register', null);
+      switchStudentTab('register', document.getElementById('nav-register'));
     }
 
     function selectLoginRole(role) {
