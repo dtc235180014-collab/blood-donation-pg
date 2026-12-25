@@ -7,9 +7,16 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <style>
+    body {
+      background-color: #f4f6f9;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ */
     .auth-card {
       max-width: 660px;
-      margin: 24px auto;
+      margin: 36px auto;
       background: #ffffff;
       border-radius: 16px;
       padding: 36px 28px;
@@ -54,15 +61,174 @@
       color: #6c757d;
       font-size: 0.95rem;
     }
+
+    /* BỐ CỤC SIDEBAR CỔNG SINH VIÊN */
+    .student-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 260px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .sidebar-menu {
+      padding: 14px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #374151;
+      font-weight: 500;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .menu-item:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    .menu-item.active {
+      background-color: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+    }
+    .menu-item i {
+      font-size: 1.15rem;
+    }
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .content-wrapper {
+      padding: 24px;
+      max-width: 1080px;
+      width: 100%;
+    }
+    .student-section {
+      display: none;
+    }
+    .student-section.active {
+      display: block;
+    }
+
+    /* THẺ QUYỀN LỢI, TIÊU CHUẨN & LỜI KHUYÊN */
+    .benefit-banner {
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .benefit-left {
+      flex: 1 1 280px;
+      background: #facc15;
+      color: #1e3a8a;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .benefit-right {
+      flex: 1.4 1 320px;
+      background: #1e4b8f;
+      color: #ffffff;
+      padding: 32px;
+    }
+    .criteria-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+      height: 100%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .criteria-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+    .advice-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      height: 100%;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    @media (max-width: 900px) {
+      .student-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .sidebar-menu {
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
-<body class="bg-light py-4">
-  <div class="container" style="max-width: 760px;">
-    <div id="alertBox" class="alert d-none fw-bold"></div>
+<body>
+  <div id="alertBox" class="alert d-none fw-bold m-3 mb-0"></div>
 
-    <!-- MÀN HÌNH 1: ĐĂNG NHẬP & ĐĂNG KÝ -->
-    <div id="authSection" class="auth-card">
-      <!-- LOGO & TIÊU ĐỀ -->
+  <!-- MÀN HÌNH 1: ĐĂNG NHẬP & ĐĂNG KÝ -->
+  <div id="authSection" class="container px-3">
+    <div class="auth-card">
       <div class="text-center mb-4">
         <img src="/logo.png" alt="Logo trường" class="auth-logo" onerror="this.style.display='none'">
         <h2 class="fw-bold mb-1" id="authTitle">Đăng nhập hệ thống</h2>
@@ -142,98 +308,296 @@
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- MÀN HÌNH 2: CỔNG SINH VIÊN -->
-    <div id="studentPortal" class="d-none">
-      <div class="d-flex justify-content-between align-items-center bg-danger text-white p-3 rounded shadow-sm mb-4">
+  <!-- MÀN HÌNH 2: CỔNG SINH VIÊN (GIAO DIỆN SIDEBAR MỚI) -->
+  <div id="studentPortal" class="student-layout d-none">
+    <!-- SIDEBAR BÊN TRÁI -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/logo.png" alt="Logo" onerror="this.style.display='none'">
         <div>
-          <h5 class="fw-bold mb-0">CỔNG SINH VIÊN HIẾN MÁU TNUT</h5>
-          <small>Xin chào: <b id="studentWelcome"></b></small>
-        </div>
-        <button class="btn btn-light btn-sm fw-bold text-danger" onclick="logout()">Đăng xuất</button>
-      </div>
-
-      <!-- CHỌN CHIẾN DỊCH & KHUNG GIỜ HIẾN MÁU -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white fw-bold text-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span>1. Đăng ký tham gia hiến máu theo khung giờ</span>
-          <select id="campaignSelect" class="form-select form-select-sm w-auto border-primary fw-bold" onchange="loadSlots()"></select>
-        </div>
-        <div class="card-body">
-          <div id="campaignDesc" class="alert alert-light border small mb-3"></div>
-          <div id="slotList"></div>
-          <div class="text-end mt-3 pt-2 border-top">
-            <button class="btn btn-outline-danger btn-sm" onclick="cancelReg()">Hủy lịch đăng ký chiến dịch này (+1 ghế trống)</button>
-          </div>
+          <div class="fw-bold text-danger lh-sm">Hiến máu TNUT</div>
+          <small class="text-muted">Cổng Sinh viên</small>
         </div>
       </div>
 
-      <!-- CẬP NHẬT THÔNG TIN SINH VIÊN -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white fw-bold text-primary">
-          2. Cập nhật thông tin cá nhân
+      <nav class="sidebar-menu">
+        <button class="menu-item active" onclick="switchStudentTab('register', this)">
+          <i class="bi bi-droplet-fill text-danger"></i> Đăng ký hiến máu
+        </button>
+        <button class="menu-item" onclick="switchStudentTab('profile', this)">
+          <i class="bi bi-person-lines-fill text-primary"></i> Thông tin cá nhân
+        </button>
+        <button class="menu-item" onclick="switchStudentTab('history', this)">
+          <i class="bi bi-clock-history text-success"></i> Lịch sử hiến máu
+        </button>
+        <hr class="my-2 text-muted opacity-25">
+        <button class="menu-item" onclick="switchStudentTab('benefits', this)">
+          <i class="bi bi-gift-fill text-warning"></i> Quyền lợi người hiến máu
+        </button>
+        <button class="menu-item" onclick="switchStudentTab('criteria', this)">
+          <i class="bi bi-shield-check text-info"></i> Tiêu chuẩn hiến máu
+        </button>
+        <button class="menu-item" onclick="switchStudentTab('advice', this)">
+          <i class="bi bi-heart-pulse-fill text-danger"></i> Lời khuyên trước & sau
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="small text-success fw-bold mb-2 px-2">● Đồng bộ Real-time (SSE)</div>
+        <button class="btn btn-outline-danger btn-sm w-100 fw-bold" onclick="logout()">
+          <i class="bi bi-box-arrow-left me-1"></i> Đăng xuất
+        </button>
+      </div>
+    </aside>
+
+    <!-- KHU VỰC NỘI DUNG BÊN PHẢI -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h5 class="fw-bold mb-0" id="studentPageTitle">Đăng ký tham gia hiến máu</h5>
+          <small class="text-muted">Xin chào: <b id="studentWelcome"></b></small>
         </div>
-        <div class="card-body">
-          <div class="row g-2">
-            <div class="col-md-6">
-              <label class="small fw-bold">Họ và tên</label>
-              <input id="profName" class="form-control form-control-sm">
+      </header>
+
+      <div class="content-wrapper">
+        <!-- MỤC 1: ĐĂNG KÝ HIẾN MÁU -->
+        <section id="sec-register" class="student-section active">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white fw-bold text-primary d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 rounded-top-4">
+              <span>Đăng ký tham gia hiến máu theo khung giờ</span>
+              <select id="campaignSelect" class="form-select form-select-sm w-auto border-primary fw-bold" onchange="loadSlots()"></select>
             </div>
-            <div class="col-md-6">
-              <label class="small fw-bold">Nhóm máu</label>
-              <input id="profBlood" type="text" class="form-control form-control-sm" placeholder="Nhập nhóm máu (VD: O, A, B, AB, O+, Chưa rõ...)" list="bloodSuggestions">
-              <datalist id="bloodSuggestions">
-                <option value="O">
-                <option value="A">
-                <option value="B">
-                <option value="AB">
-                <option value="O+">
-                <option value="O-">
-                <option value="A+">
-                <option value="A-">
-                <option value="B+">
-                <option value="B-">
-                <option value="AB+">
-                <option value="AB-">
-                <option value="Chưa rõ">
-              </datalist>
-            </div>
-            <div class="col-md-6">
-              <label class="small fw-bold">Số điện thoại</label>
-              <input id="profPhone" class="form-control form-control-sm" placeholder="Nhập số điện thoại">
-            </div>
-            <div class="col-md-6">
-              <label class="small fw-bold">Email</label>
-              <input id="profEmail" class="form-control form-control-sm" placeholder="Nhập email">
-            </div>
-            <div class="col-12">
-              <label class="small fw-bold">Địa chỉ liên hệ</label>
-              <input id="profAddress" class="form-control form-control-sm" placeholder="Nhập địa chỉ hiện tại">
-            </div>
-            <div class="col-12 mt-2">
-              <button class="btn btn-primary btn-sm fw-bold" onclick="submitProfileUpdate()">Gửi yêu cầu cập nhật thông tin</button>
+            <div class="card-body">
+              <div id="campaignDesc" class="alert alert-light border small mb-3"></div>
+              <div id="slotList"></div>
+              <div class="text-end mt-3 pt-2 border-top">
+                <button class="btn btn-outline-danger btn-sm" onclick="cancelReg()">Hủy lịch đăng ký chiến dịch này (+1 ghế trống)</button>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <!-- LỊCH SỬ HIẾN MÁU -->
-      <div class="card shadow-sm">
-        <div class="card-header bg-white fw-bold text-primary d-flex justify-content-between align-items-center">
-          <span>3. Lịch sử hiến máu</span>
-          <span class="badge bg-info text-dark" id="lastDonationBadge">Chưa có lịch sử hiến máu</span>
-        </div>
-        <div class="card-body">
-          <div id="healthResultBox" class="small text-muted">Đang tải...</div>
-        </div>
+        <!-- MỤC 2: THÔNG TIN CÁ NHÂN -->
+        <section id="sec-profile" class="student-section">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white fw-bold text-primary py-3 rounded-top-4">
+              Cập nhật thông tin cá nhân
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="small fw-bold">Họ và tên</label>
+                  <input id="profName" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label class="small fw-bold">Nhóm máu</label>
+                  <input id="profBlood" type="text" class="form-control" placeholder="VD: O, A, B, AB, O+, Chưa rõ..." list="bloodSuggestions">
+                  <datalist id="bloodSuggestions">
+                    <option value="O">
+                    <option value="A">
+                    <option value="B">
+                    <option value="AB">
+                    <option value="O+">
+                    <option value="O-">
+                    <option value="A+">
+                    <option value="A-">
+                    <option value="B+">
+                    <option value="B-">
+                    <option value="AB+">
+                    <option value="AB-">
+                    <option value="Chưa rõ">
+                  </datalist>
+                </div>
+                <div class="col-md-6">
+                  <label class="small fw-bold">Số điện thoại</label>
+                  <input id="profPhone" class="form-control" placeholder="Nhập số điện thoại">
+                </div>
+                <div class="col-md-6">
+                  <label class="small fw-bold">Email</label>
+                  <input id="profEmail" class="form-control" placeholder="Nhập email">
+                </div>
+                <div class="col-12">
+                  <label class="small fw-bold">Địa chỉ liên hệ</label>
+                  <input id="profAddress" class="form-control" placeholder="Nhập địa chỉ hiện tại">
+                </div>
+                <div class="col-12 mt-2">
+                  <button class="btn btn-primary fw-bold" onclick="submitProfileUpdate()">Gửi yêu cầu cập nhật thông tin</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 3: LỊCH SỬ HIẾN MÁU -->
+        <section id="sec-history" class="student-section">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white fw-bold text-primary d-flex justify-content-between align-items-center py-3 rounded-top-4">
+              <span>Lịch sử hiến máu & Kết quả sức khỏe</span>
+              <span class="badge bg-info text-dark" id="lastDonationBadge">Chưa có lịch sử hiến máu</span>
+            </div>
+            <div class="card-body">
+              <div id="healthResultBox" class="small text-muted">Đang tải...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 4: QUYỀN LỢI CỦA NGƯỜI HIẾN MÁU (ẢNH 2) -->
+        <section id="sec-benefits" class="student-section">
+          <div class="benefit-banner">
+            <div class="benefit-left">
+              <h2 class="fw-bold mb-2">Quyền lợi của người hiến máu</h2>
+              <p class="mb-0">Người hiến máu tình nguyện sẽ được hưởng các quyền lợi bồi dưỡng trực tiếp sau:</p>
+            </div>
+            <div class="benefit-right">
+              <h4 class="fw-bold mb-3">Được bồi dưỡng trực tiếp</h4>
+              <ul class="mb-0 ps-3" style="line-height: 1.8;">
+                <li>Ăn nhẹ, nước uống tại chỗ: tương đương <b>30.000 đồng</b> (01 chai trà xanh không độ, 01 hộp chocopie 66g, 01 hộp bánh Goute 35,5g).</li>
+                <li>Hỗ trợ chi phí đi lại (bằng tiền mặt): <b>50.000 đồng</b>.</li>
+                <li>Nhận phần quà tặng giá trị tương đương:
+                  <ul class="mt-1">
+                    <li><b>100.000đ</b> khi hiến máu 250ml</li>
+                    <li><b>150.000đ</b> khi hiến máu 350ml</li>
+                    <li><b>180.000đ</b> khi hiến máu 450ml</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 5: TIÊU CHUẨN THAM GIA HIẾN MÁU (ẢNH 3) -->
+        <section id="sec-criteria" class="student-section">
+          <div class="p-4 rounded-4" style="background: #1e4b8f;">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="criteria-card d-flex flex-column justify-content-center" style="background: #facc15; color: #1e3a8a;">
+                  <h3 class="fw-bold mb-2">Tiêu chuẩn tham gia hiến máu</h3>
+                  <p class="small mb-0">Vui lòng kiểm tra đầy đủ các điều kiện sức khỏe trước khi đăng ký.</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-person-vcard"></i></div>
+                  <div class="fw-semibold">Mang theo chứng minh nhân dân / CCCD / hộ chiếu</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-virus"></i></div>
+                  <div class="fw-semibold">Không mắc hoặc có nguy cơ lây nhiễm HIV, viêm gan B, C và các virus lây qua đường truyền máu</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-ban"></i></div>
+                  <div class="fw-semibold">Không nghiện ma túy, rượu bia và các chất kích thích</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-speedometer2"></i></div>
+                  <div class="fw-semibold">Cân nặng: Nam ≥ 45 kg, Nữ ≥ 45 kg</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-heart-pulse"></i></div>
+                  <div class="fw-semibold">Không mắc các bệnh mãn tính hoặc cấp tính về tim mạch, huyết áp, hô hấp, dạ dày...</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-clipboard2-data"></i></div>
+                  <div class="fw-semibold">Chỉ số huyết sắc tố (Hb) ≥ 120g/l (≥ 125g/l nếu hiến từ 350ml trở lên)</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-person-check"></i></div>
+                  <div class="fw-semibold">Người khỏe mạnh trong độ tuổi từ đủ 18 đến 60 tuổi</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-calendar-week"></i></div>
+                  <div class="fw-semibold">Thời gian tối thiểu giữa 2 lần hiến máu là 12 tuần đối với cả Nam và Nữ</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="criteria-card">
+                  <div class="criteria-icon"><i class="bi bi-eyedropper"></i></div>
+                  <div class="fw-semibold">Kết quả test nhanh âm tính với kháng nguyên bề mặt của siêu vi B</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 6: LỜI KHUYÊN TRƯỚC VÀ SAU HIẾN MÁU (ẢNH 4) -->
+        <section id="sec-advice" class="student-section">
+          <div class="p-4 rounded-4" style="background: #1e4b8f;">
+            <h3 class="fw-bold mb-4" style="color: #facc15;">Những lời khuyên trước và sau khi hiến máu</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="advice-card">
+                  <h4 class="fw-bold text-info mb-3"><i class="bi bi-check-circle me-2"></i>Nên:</h4>
+                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                    <li>Ăn nhẹ và uống nhiều nước (300–500ml) trước khi hiến máu.</li>
+                    <li>Đè chặt miếng bông gòn cầm máu nơi kim chích 10 phút, giữ băng keo cá nhân trong 4–6 giờ.</li>
+                    <li>Nằm và ngồi nghỉ tại chỗ 10 phút sau khi hiến máu.</li>
+                    <li>Nằm nghỉ đầu thấp, kê chân cao nếu thấy chóng mặt, mệt, buồn nôn.</li>
+                    <li>Chườm lạnh (túi chườm chuyên dụng hoặc cho đá vào khăn) chườm vết chích nếu bị sưng, bầm tím.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 d-flex flex-column gap-3">
+                <div class="advice-card">
+                  <h4 class="fw-bold text-danger mb-3"><i class="bi bi-x-circle me-2"></i>Không nên:</h4>
+                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                    <li>Uống sữa, rượu bia trước khi hiến máu.</li>
+                    <li>Lái xe đi xa, khuân vác, làm việc nặng hoặc luyện tập thể thao gắng sức trong ngày lấy máu.</li>
+                  </ul>
+                </div>
+                <div class="advice-card">
+                  <h4 class="fw-bold text-warning mb-3"><i class="bi bi-exclamation-circle me-2"></i>Lưu ý:</h4>
+                  <p class="mb-2 fw-semibold">Nếu phát hiện chảy máu tại chỗ chích:</p>
+                  <ul class="ps-3 mb-0" style="line-height: 1.8;">
+                    <li>Giơ tay cao.</li>
+                    <li>Lấy tay kia ấn nhẹ vào miếng bông hoặc băng dính.</li>
+                    <li>Liên hệ nhân viên y tế để được hỗ trợ khi cần thiết.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     let currentUser = JSON.parse(localStorage.getItem('tnut_user') || 'null');
     let campaignsCache = [];
+
+    const studentPageTitles = {
+      register: 'Đăng ký tham gia hiến máu',
+      profile: 'Thông tin cá nhân',
+      history: 'Lịch sử hiến máu',
+      benefits: 'Quyền lợi của người hiến máu',
+      criteria: 'Tiêu chuẩn tham gia hiến máu',
+      advice: 'Lời khuyên trước và sau khi hiến máu'
+    };
+
+    function switchStudentTab(tabName, btn) {
+      document.querySelectorAll('.student-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('sec-' + tabName).classList.add('active');
+      document.querySelectorAll('.sidebar-menu .menu-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('studentPageTitle').textContent = studentPageTitles[tabName] || 'Cổng Sinh viên';
+    }
 
     function selectLoginRole(role) {
       document.getElementById('loginRole').value = role;
@@ -272,7 +636,7 @@
 
     function showMsg(text, type = 'info') {
       const el = document.getElementById('alertBox');
-      el.className = `alert alert-${type} fw-bold`;
+      el.className = `alert alert-${type} fw-bold m-3 mb-0`;
       el.textContent = text;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
