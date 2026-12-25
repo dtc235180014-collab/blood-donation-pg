@@ -64,16 +64,14 @@
     <div id="authSection" class="auth-card">
       <!-- LOGO & TIÊU ĐỀ -->
       <div class="text-center mb-4">
-        <!-- Đặt file ảnh logo của bạn tại public/logo.png -->
         <img src="/logo.png" alt="Logo trường" class="auth-logo" onerror="this.style.display='none'">
-        <h2 class="fw-bold mb-1">Đăng nhập hệ thống</h2>
+        <h2 class="fw-bold mb-1" id="authTitle">Đăng nhập hệ thống</h2>
         <p class="slogan-text mb-1">Mỗi giọt máu cho đi, một cuộc đời ở lại</p>
         <p class="text-muted small mb-0" id="authSubtitle">Vui lòng chọn đối tượng đăng nhập</p>
       </div>
 
       <!-- FORM ĐĂNG NHẬP -->
       <div id="loginBox">
-        <!-- 2 THẺ CHỌN ĐỐI TƯỢNG -->
         <div class="row g-3 mb-4">
           <div class="col-6">
             <div class="role-card active" id="cardLoginStudent" onclick="selectLoginRole('STUDENT')">
@@ -145,7 +143,7 @@
       </div>
     </div>
 
-    <!-- MÀN HÌNH 2: CỔNG SINH VIÊN (HIỆN SAU KHI ĐĂNG NHẬP VAI TRÒ STUDENT) -->
+    <!-- MÀN HÌNH 2: CỔNG SINH VIÊN -->
     <div id="studentPortal" class="d-none">
       <div class="d-flex justify-content-between align-items-center bg-danger text-white p-3 rounded shadow-sm mb-4">
         <div>
@@ -247,6 +245,9 @@
       const isRegister = mode === 'register';
       document.getElementById('loginBox').classList.toggle('d-none', isRegister);
       document.getElementById('registerBox').classList.toggle('d-none', !isRegister);
+      document.getElementById('authTitle').textContent = isRegister
+        ? 'Đăng ký tài khoản'
+        : 'Đăng nhập hệ thống';
       document.getElementById('authSubtitle').textContent = isRegister
         ? 'Tạo tài khoản mới để tham gia hệ thống'
         : 'Vui lòng chọn đối tượng đăng nhập';
@@ -325,6 +326,7 @@
       document.getElementById('studentPortal').classList.add('d-none');
       document.getElementById('authSection').classList.remove('d-none');
       document.getElementById('alertBox').classList.add('d-none');
+      toggleAuthMode('login');
     }
 
     async function initStudentPortal() {
